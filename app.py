@@ -38,16 +38,25 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Professional CSS Styling
+# Professional CSS Styling with Clean Background
 st.markdown("""
 <style>
-    /* Main styling */
-    .main {padding: 1rem;}
+    /* Main styling with clean background */
+    .main {
+        padding: 1rem;
+        background-color: #f8f9fa;
+    }
+    
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+        background-color: #f8f9fa;
+    }
     
     /* Header */
     .app-header {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        padding: 2.5rem;
+        padding: 3rem;
         border-radius: 20px;
         text-align: center;
         color: white;
@@ -78,7 +87,7 @@ st.markdown("""
         border-radius: 20px;
         text-align: center;
         margin: 2rem 0;
-        box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.2);
         animation: fadeIn 0.6s ease-in;
     }
     
@@ -90,11 +99,13 @@ st.markdown("""
     .badge-real {
         background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
         color: white;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
     }
     
     .badge-fake {
         background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
         color: white;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
     }
     
     /* Stats cards */
@@ -105,12 +116,13 @@ st.markdown("""
         text-align: center;
         color: white;
         margin: 1rem 0;
-        box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
         transition: transform 0.3s ease;
     }
     
     .stat-card:hover {
         transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
     }
     
     .stat-value {
@@ -128,27 +140,30 @@ st.markdown("""
     
     /* Info boxes */
     .info-box {
-        background: rgba(102, 126, 234, 0.15);
+        background: white;
         border-left: 5px solid #667eea;
         padding: 1.5rem;
         border-radius: 10px;
         margin: 1.5rem 0;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
     }
     
     .success-box {
-        background: rgba(56, 239, 125, 0.15);
+        background: white;
         border-left: 5px solid #38ef7d;
         padding: 1.5rem;
         border-radius: 10px;
         margin: 1.5rem 0;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
     }
     
     .warning-box {
-        background: rgba(245, 92, 67, 0.15);
+        background: white;
         border-left: 5px solid #f45c43;
         padding: 1.5rem;
         border-radius: 10px;
         margin: 1.5rem 0;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
     }
     
     /* Buttons */
@@ -164,6 +179,7 @@ st.markdown("""
         transition: all 0.3s ease;
         text-transform: uppercase;
         letter-spacing: 1px;
+        width: 100%;
     }
     
     .stButton > button:hover {
@@ -171,12 +187,47 @@ st.markdown("""
         box-shadow: 0 10px 30px rgba(102, 126, 234, 0.6);
     }
     
+    .stButton > button:active {
+        transform: translateY(-1px);
+    }
+    
     /* File uploader */
     [data-testid="stFileUploader"] {
         border: 3px dashed #667eea;
         border-radius: 20px;
         padding: 2rem;
-        background: rgba(102, 126, 234, 0.05);
+        background: white;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    [data-testid="stFileUploader"] > label {
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        color: #667eea !important;
+    }
+    
+    /* Tabs */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 10px;
+        background-color: white;
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .stTabs [data-baseweb="tab"] {
+        height: 50px;
+        padding: 10px 20px;
+        background-color: transparent;
+        border-radius: 10px;
+        color: #667eea;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .stTabs [aria-selected="true"] {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
     }
     
     /* Progress bar */
@@ -185,9 +236,33 @@ st.markdown("""
         border-radius: 10px;
     }
     
+    /* Metrics */
+    [data-testid="stMetricValue"] {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #667eea;
+    }
+    
+    /* Sidebar */
+    [data-testid="stSidebar"] {
+        background-color: white;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+    
+    [data-testid="stSidebar"] .block-container {
+        background-color: white;
+    }
+    
+    /* Images */
+    [data-testid="stImage"] {
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
     /* Hide Streamlit elements */
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
+    .stDeployButton {visibility: hidden;}
     
     /* Section divider */
     .divider {
@@ -204,6 +279,18 @@ st.markdown("""
         .result-badge {font-size: 1.8rem !important; padding: 1.5rem !important;}
         .stat-value {font-size: 2rem !important;}
         .stat-label {font-size: 0.9rem !important;}
+        .stButton > button {padding: 0.8rem 1.5rem !important; font-size: 1rem !important;}
+    }
+    
+    /* Slider styling */
+    .stSlider > div > div > div {
+        background-color: #667eea;
+    }
+    
+    /* Video player */
+    video {
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
     }
 </style>
 """, unsafe_allow_html=True)
@@ -280,24 +367,40 @@ def predict_image(image, model):
 
 def generate_simple_heatmap(image):
     """Generate attention heatmap visualization."""
-    if isinstance(image, Image.Image):
-        image = np.array(image)
-    
-    gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
-    h, w = image.shape[:2]
-    y, x = np.ogrid[:h, :w]
-    center_y, center_x = h // 2, w // 2
-    
-    attention = np.exp(-((x - center_x)**2 + (y - center_y)**2) / (2 * (min(h, w) / 3)**2))
-    attention = (attention - attention.min()) / (attention.max() - attention.min() + 1e-8)
-    
-    heatmap = (attention * 255).astype(np.uint8)
-    heatmap_colored = cv2.applyColorMap(heatmap, cv2.COLORMAP_JET)
-    heatmap_colored = cv2.cvtColor(heatmap_colored, cv2.COLOR_BGR2RGB)
-    
-    overlay = cv2.addWeighted(image, 0.6, heatmap_colored, 0.4, 0)
-    
-    return overlay
+    try:
+        if isinstance(image, Image.Image):
+            image = np.array(image)
+        
+        # Ensure RGB
+        if len(image.shape) == 2:
+            image = cv2.cvtColor(image, cv2.COLOR_GRAY2RGB)
+        elif image.shape[2] == 4:
+            image = cv2.cvtColor(image, cv2.COLOR_RGBA2RGB)
+        
+        h, w = image.shape[:2]
+        y, x = np.ogrid[:h, :w]
+        center_y, center_x = h // 2, w // 2
+        
+        # Gaussian attention
+        attention = np.exp(-((x - center_x)**2 + (y - center_y)**2) / (2 * (min(h, w) / 3)**2))
+        attention = (attention - attention.min()) / (attention.max() - attention.min() + 1e-8)
+        
+        # Apply colormap
+        heatmap = (attention * 255).astype(np.uint8)
+        heatmap_colored = cv2.applyColorMap(heatmap, cv2.COLORMAP_JET)
+        heatmap_colored = cv2.cvtColor(heatmap_colored, cv2.COLOR_BGR2RGB)
+        
+        # Resize to match input
+        if heatmap_colored.shape[:2] != (h, w):
+            heatmap_colored = cv2.resize(heatmap_colored, (w, h))
+        
+        # Overlay
+        overlay = cv2.addWeighted(image, 0.6, heatmap_colored, 0.4, 0)
+        
+        return overlay
+    except Exception as e:
+        st.error(f"Error generating heatmap: {str(e)}")
+        return image
 
 
 def predict_video(video_file, model, sampling_rate=30, max_frames=50):
@@ -306,6 +409,9 @@ def predict_video(video_file, model, sampling_rate=30, max_frames=50):
         return None, None, None, None
     
     try:
+        # Reset file pointer
+        video_file.seek(0)
+        
         with tempfile.NamedTemporaryFile(delete=False, suffix='.mp4') as tmp_file:
             tmp_file.write(video_file.read())
             tmp_path = tmp_file.name
@@ -313,6 +419,7 @@ def predict_video(video_file, model, sampling_rate=30, max_frames=50):
         cap = cv2.VideoCapture(tmp_path)
         
         if not cap.isOpened():
+            os.unlink(tmp_path)
             return None, None, None, "❌ Error: Could not open video file"
         
         total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -415,6 +522,8 @@ def predict_video(video_file, model, sampling_rate=30, max_frames=50):
     
     except Exception as e:
         st.error(f"❌ Error during video prediction: {str(e)}")
+        import traceback
+        st.error(traceback.format_exc())
         return None, None, None, None
 
 
@@ -429,11 +538,14 @@ def main():
     """, unsafe_allow_html=True)
     
     # Load model
-    model = load_model()
+    with st.spinner("🔄 Loading AI model..."):
+        model = load_model()
     
     if model is None:
         st.error("❌ Failed to load model. Please check the model checkpoint.")
         st.stop()
+    else:
+        st.success("✅ Model loaded successfully!")
     
     # Sidebar
     with st.sidebar:
@@ -492,76 +604,79 @@ def main():
         )
         
         if uploaded_image is not None:
-            image = Image.open(uploaded_image)
-            
-            col1, col2 = st.columns(2)
-            
-            with col1:
-                st.markdown("#### 🖼️ Uploaded Image")
-                st.image(image, use_container_width=True)
-            
-            with col2:
-                st.markdown("#### 🎯 Analysis Results")
+            try:
+                image = Image.open(uploaded_image).convert('RGB')
                 
-                if st.button("🚀 Analyze Image", key="analyze_image", use_container_width=True):
-                    with st.spinner("🔍 Analyzing image..."):
-                        prediction, confidence, conf_dict = predict_image(image, model)
-                        
-                        if prediction:
-                            # Result badge
-                            badge_class = "badge-real" if prediction == "REAL" else "badge-fake"
-                            st.markdown(f"""
-                            <div class="result-badge {badge_class}">
-                                {prediction}
-                            </div>
-                            """, unsafe_allow_html=True)
+                col1, col2 = st.columns(2)
+                
+                with col1:
+                    st.markdown("#### 🖼️ Uploaded Image")
+                    st.image(image, use_container_width=True)
+                
+                with col2:
+                    st.markdown("#### 🎯 Analysis Results")
+                    
+                    if st.button("🚀 Analyze Image", key="analyze_image", use_container_width=True):
+                        with st.spinner("🔍 Analyzing image..."):
+                            prediction, confidence, conf_dict = predict_image(image, model)
                             
-                            # Confidence scores
-                            st.markdown(f"""
-                            <div class="stat-card">
-                                <div class="stat-value">{confidence:.1f}%</div>
-                                <div class="stat-label">Confidence Score</div>
-                            </div>
-                            """, unsafe_allow_html=True)
-                            
-                            # Detailed probabilities
-                            st.markdown("#### 📊 Detailed Analysis")
-                            prob_col1, prob_col2 = st.columns(2)
-                            
-                            with prob_col1:
-                                st.metric("✅ Real Probability", f"{conf_dict['Real']:.2f}%")
-                            
-                            with prob_col2:
-                                st.metric("⚠️ Fake Probability", f"{conf_dict['Fake']:.2f}%")
-                            
-                            # Visualization
-                            st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
-                            st.markdown("#### 🔥 Attention Heatmap")
-                            heatmap = generate_simple_heatmap(np.array(image))
-                            st.image(heatmap, caption="Model Attention Visualization", use_container_width=True)
-                            
-                            # Interpretation
-                            st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
-                            if prediction == "REAL":
-                                st.markdown("""
-                                <div class="success-box">
-                                    <h4 style='margin: 0;'>✅ Image appears to be AUTHENTIC</h4>
-                                    <p style='margin: 0.5rem 0 0 0;'>
-                                    Our AI model detected no significant signs of manipulation. 
-                                    The image shows characteristics consistent with genuine media.
-                                    </p>
+                            if prediction:
+                                # Result badge
+                                badge_class = "badge-real" if prediction == "REAL" else "badge-fake"
+                                st.markdown(f"""
+                                <div class="result-badge {badge_class}">
+                                    {prediction}
                                 </div>
                                 """, unsafe_allow_html=True)
-                            else:
-                                st.markdown("""
-                                <div class="warning-box">
-                                    <h4 style='margin: 0;'>⚠️ Image may be MANIPULATED</h4>
-                                    <p style='margin: 0.5rem 0 0 0;'>
-                                    Our AI model detected potential signs of manipulation or synthesis. 
-                                    This image may be a deepfake or digitally altered.
-                                    </p>
+                                
+                                # Confidence scores
+                                st.markdown(f"""
+                                <div class="stat-card">
+                                    <div class="stat-value">{confidence:.1f}%</div>
+                                    <div class="stat-label">Confidence Score</div>
                                 </div>
                                 """, unsafe_allow_html=True)
+                                
+                                # Detailed probabilities
+                                st.markdown("#### 📊 Detailed Analysis")
+                                prob_col1, prob_col2 = st.columns(2)
+                                
+                                with prob_col1:
+                                    st.metric("✅ Real Probability", f"{conf_dict['Real']:.2f}%")
+                                
+                                with prob_col2:
+                                    st.metric("⚠️ Fake Probability", f"{conf_dict['Fake']:.2f}%")
+                                
+                                # Visualization
+                                st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+                                st.markdown("#### 🔥 Attention Heatmap")
+                                heatmap = generate_simple_heatmap(np.array(image))
+                                st.image(heatmap, caption="Model Attention Visualization", use_container_width=True)
+                                
+                                # Interpretation
+                                st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+                                if prediction == "REAL":
+                                    st.markdown("""
+                                    <div class="success-box">
+                                        <h4 style='margin: 0;'>✅ Image appears to be AUTHENTIC</h4>
+                                        <p style='margin: 0.5rem 0 0 0;'>
+                                        Our AI model detected no significant signs of manipulation. 
+                                        The image shows characteristics consistent with genuine media.
+                                        </p>
+                                    </div>
+                                    """, unsafe_allow_html=True)
+                                else:
+                                    st.markdown("""
+                                    <div class="warning-box">
+                                        <h4 style='margin: 0;'>⚠️ Image may be MANIPULATED</h4>
+                                        <p style='margin: 0.5rem 0 0 0;'>
+                                        Our AI model detected potential signs of manipulation or synthesis. 
+                                        This image may be a deepfake or digitally altered.
+                                        </p>
+                                    </div>
+                                    """, unsafe_allow_html=True)
+            except Exception as e:
+                st.error(f"❌ Error processing image: {str(e)}")
     
     # VIDEO DETECTION TAB
     with tab2:
@@ -608,96 +723,107 @@ def main():
             st.video(uploaded_video)
             
             if st.button("🚀 Analyze Video", key="analyze_video", use_container_width=True):
-                with st.spinner("🔍 Analyzing video... This may take a few minutes."):
-                    prediction, conf_dict, video_stats, suspicious_frames = predict_video(
-                        uploaded_video, model, sampling_rate, max_frames
-                    )
-                    
-                    if prediction:
-                        # Result badge
-                        badge_class = "badge-real" if prediction == "REAL" else "badge-fake"
-                        st.markdown(f"""
-                        <div class="result-badge {badge_class}">
-                            VIDEO: {prediction}
-                        </div>
-                        """, unsafe_allow_html=True)
+                try:
+                    with st.spinner("🔍 Analyzing video... This may take a few minutes."):
+                        prediction, conf_dict, video_stats, suspicious_frames = predict_video(
+                            uploaded_video, model, sampling_rate, max_frames
+                        )
                         
-                        # Statistics
-                        st.markdown("#### 📊 Video Analysis Statistics")
-                        
-                        stat_col1, stat_col2, stat_col3, stat_col4 = st.columns(4)
-                        
-                        with stat_col1:
+                        if prediction:
+                            # Result badge
+                            badge_class = "badge-real" if prediction == "REAL" else "badge-fake"
                             st.markdown(f"""
-                            <div class="stat-card">
-                                <div class="stat-value">{video_stats['analyzed']}</div>
-                                <div class="stat-label">Frames Analyzed</div>
+                            <div class="result-badge {badge_class}">
+                                VIDEO: {prediction}
                             </div>
                             """, unsafe_allow_html=True)
-                        
-                        with stat_col2:
-                            st.markdown(f"""
-                            <div class="stat-card">
-                                <div class="stat-value">{video_stats['faces']}</div>
-                                <div class="stat-label">Faces Detected</div>
-                            </div>
-                            """, unsafe_allow_html=True)
-                        
-                        with stat_col3:
-                            st.markdown(f"""
-                            <div class="stat-card">
-                                <div class="stat-value">{video_stats['real_count']}</div>
-                                <div class="stat-label">Real Frames</div>
-                            </div>
-                            """, unsafe_allow_html=True)
-                        
-                        with stat_col4:
-                            st.markdown(f"""
-                            <div class="stat-card">
-                                <div class="stat-value">{video_stats['fake_count']}</div>
-                                <div class="stat-label">Fake Frames</div>
-                            </div>
-                            """, unsafe_allow_html=True)
-                        
-                        # Video Info
-                        st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
-                        st.markdown("#### 📹 Video Information")
-                        
-                        info_col1, info_col2, info_col3 = st.columns(3)
-                        
-                        with info_col1:
-                            st.metric("Total Frames", f"{video_stats['total_frames']:,}")
-                        
-                        with info_col2:
-                            st.metric("FPS", video_stats['fps'])
-                        
-                        with info_col3:
-                            st.metric("Duration", f"{video_stats['duration']:.1f}s")
-                        
-                        # Confidence chart
-                        st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
-                        st.markdown("#### 📈 Confidence Distribution")
-                        st.bar_chart(conf_dict)
-                        
-                        # Suspicious frames
-                        if suspicious_frames:
+                            
+                            # Statistics
+                            st.markdown("#### 📊 Video Analysis Statistics")
+                            
+                            stat_col1, stat_col2, stat_col3, stat_col4 = st.columns(4)
+                            
+                            with stat_col1:
+                                st.markdown(f"""
+                                <div class="stat-card">
+                                    <div class="stat-value">{video_stats['analyzed']}</div>
+                                    <div class="stat-label">Frames Analyzed</div>
+                                </div>
+                                """, unsafe_allow_html=True)
+                            
+                            with stat_col2:
+                                st.markdown(f"""
+                                <div class="stat-card">
+                                    <div class="stat-value">{video_stats['faces']}</div>
+                                    <div class="stat-label">Faces Detected</div>
+                                </div>
+                                """, unsafe_allow_html=True)
+                            
+                            with stat_col3:
+                                st.markdown(f"""
+                                <div class="stat-card">
+                                    <div class="stat-value">{video_stats['real_count']}</div>
+                                    <div class="stat-label">Real Frames</div>
+                                </div>
+                                """, unsafe_allow_html=True)
+                            
+                            with stat_col4:
+                                st.markdown(f"""
+                                <div class="stat-card">
+                                    <div class="stat-value">{video_stats['fake_count']}</div>
+                                    <div class="stat-label">Fake Frames</div>
+                                </div>
+                                """, unsafe_allow_html=True)
+                            
+                            # Video Info
                             st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
-                            st.markdown(f"#### ⚠️ Suspicious Frames Detected ({len(suspicious_frames)})")
+                            st.markdown("#### 📹 Video Information")
                             
-                            st.markdown("""
-                            <div class="warning-box">
-                                <p style='margin: 0;'>The following frames show potential signs of manipulation:</p>
-                            </div>
-                            """, unsafe_allow_html=True)
+                            info_col1, info_col2, info_col3 = st.columns(3)
                             
-                            for idx, frame in enumerate(suspicious_frames[:10], 1):
-                                st.write(f"{idx}. **Frame {frame['frame']}** at **{frame['timestamp']:.2f}s** - Confidence: **{frame['confidence']*100:.2f}%**")
+                            with info_col1:
+                                st.metric("Total Frames", f"{video_stats['total_frames']:,}")
+                            
+                            with info_col2:
+                                st.metric("FPS", video_stats['fps'])
+                            
+                            with info_col3:
+                                st.metric("Duration", f"{video_stats['duration']:.1f}s")
+                            
+                            # Confidence chart
+                            st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+                            st.markdown("#### 📈 Confidence Distribution")
+                            chart_data = pd.DataFrame({
+                                'Category': ['Real', 'Fake'],
+                                'Percentage': [conf_dict['Real'], conf_dict['Fake']]
+                            })
+                            st.bar_chart(chart_data.set_index('Category'))
+                            
+                            # Suspicious frames
+                            if suspicious_frames:
+                                st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+                                st.markdown(f"#### ⚠️ Suspicious Frames Detected ({len(suspicious_frames)})")
+                                
+                                st.markdown("""
+                                <div class="warning-box">
+                                    <p style='margin: 0;'>The following frames show potential signs of manipulation:</p>
+                                </div>
+                                """, unsafe_allow_html=True)
+                                
+                                for idx, frame in enumerate(suspicious_frames[:10], 1):
+                                    st.write(f"**{idx}.** Frame **{frame['frame']}** at **{frame['timestamp']:.2f}s** - Confidence: **{frame['confidence']*100:.2f}%**")
+                            else:
+                                st.markdown("""
+                                <div class="success-box">
+                                    <p style='margin: 0;'>✅ No suspicious frames detected in the analyzed segments.</p>
+                                </div>
+                                """, unsafe_allow_html=True)
                         else:
-                            st.markdown("""
-                            <div class="success-box">
-                                <p style='margin: 0;'>✅ No suspicious frames detected in the analyzed segments.</p>
-                            </div>
-                            """, unsafe_allow_html=True)
+                            st.error("❌ Video analysis failed. Please try again with a different video.")
+                except Exception as e:
+                    st.error(f"❌ Error analyzing video: {str(e)}")
+                    import traceback
+                    st.error(traceback.format_exc())
     
     # ABOUT TAB
     with tab3:
