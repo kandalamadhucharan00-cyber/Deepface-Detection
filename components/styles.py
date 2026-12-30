@@ -19,20 +19,33 @@ def apply_custom_css():
             font-family: 'Inter', sans-serif;
         }
         
-        /* Main Background - Bright Clean White */
+        /* Main Background - Very Bright White */
         .main {
-            background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
-            color: #1a202c;
+            background: #ffffff;
+            color: #000000;
         }
         
-        /* Improve text visibility */
-        h1, h2, h3, h4, h5, h6, p, span, div {
+        /* Force all text to be very dark and visible */
+        h1, h2, h3, h4, h5, h6 {
+            color: #000000 !important;
+            font-weight: 800 !important;
+        }
+        
+        p, span, div, label {
             color: #1a202c !important;
+            font-weight: 500 !important;
         }
         
         /* Streamlit default text */
         .stMarkdown, .stText {
-            color: #1a202c;
+            color: #000000 !important;
+        }
+        
+        /* Make all inputs highly visible */
+        input, textarea, select {
+            color: #000000 !important;
+            font-weight: 600 !important;
+            font-size: 1.1rem !important;
         }
         
         .block-container {
@@ -40,14 +53,19 @@ def apply_custom_css():
             padding-bottom: 2rem;
         }
         
-        /* Sidebar Styling */
+        /* Sidebar Styling - High Visibility */
         [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
-            border-right: 2px solid #e1e8ed;
+            background: #f8f9fa;
+            border-right: 4px solid #667eea;
         }
         
         [data-testid="stSidebar"] .block-container {
             background: transparent;
+        }
+        
+        [data-testid="stSidebar"] * {
+            color: #000000 !important;
+            font-weight: 600 !important;
         }
         
         /* Header Styling */
@@ -201,96 +219,102 @@ def apply_custom_css():
             margin-top: 0;
         }
         
-        /* Buttons */
+        /* Buttons - Super Visible */
         .stButton > button {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            color: white !important;
             border: none;
-            padding: 1rem 2.5rem;
-            font-size: 1.1rem;
-            font-weight: 700;
-            border-radius: 12px;
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            padding: 1.2rem 3rem;
+            font-size: 1.3rem;
+            font-weight: 900;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
             transition: all 0.3s ease;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 1.5px;
             width: 100%;
         }
         
         .stButton > button:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 35px rgba(102, 126, 234, 0.6);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 45px rgba(102, 126, 234, 0.7);
         }
         
         .stButton > button:active {
-            transform: translateY(-1px);
+            transform: translateY(-2px) scale(1.02);
         }
         
-        /* File Uploader */
+        /* File Uploader - Super Visible */
         [data-testid="stFileUploader"] {
-            border: 3px dashed #667eea;
-            border-radius: 16px;
-            padding: 2.5rem;
-            background: white;
+            border: 5px dashed #667eea;
+            border-radius: 20px;
+            padding: 3rem;
+            background: #f0f4ff;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
         }
         
         [data-testid="stFileUploader"]:hover {
             border-color: #764ba2;
-            background: #fafbfc;
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+            background: #e6edff;
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.3);
+            transform: scale(1.02);
         }
         
         [data-testid="stFileUploader"] > label {
-            font-size: 1.2rem !important;
-            font-weight: 700 !important;
-            color: #667eea !important;
+            font-size: 1.4rem !important;
+            font-weight: 900 !important;
+            color: #000000 !important;
         }
         
         /* Improve input field visibility */
         .stTextInput > div > div > input,
         .stNumberInput > div > div > input,
         .stTextArea textarea {
-            background-color: white !important;
-            color: #1a202c !important;
-            border: 2px solid #cbd5e0 !important;
-            font-size: 1rem !important;
-            font-weight: 500 !important;
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            border: 3px solid #667eea !important;
+            font-size: 1.1rem !important;
+            font-weight: 700 !important;
+            padding: 12px !important;
         }
         
         .stTextInput > div > div > input:focus,
         .stNumberInput > div > div > input:focus,
         .stTextArea textarea:focus {
-            border-color: #667eea !important;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2) !important;
+            border-color: #764ba2 !important;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.3) !important;
+            background: #f0f4ff !important;
         }
         
         /* Improve selectbox visibility */
         .stSelectbox > div > div > div {
-            background-color: white !important;
-            color: #1a202c !important;
-            font-weight: 600 !important;
-            border: 2px solid #cbd5e0 !important;
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            font-weight: 700 !important;
+            border: 3px solid #667eea !important;
+            font-size: 1.1rem !important;
         }
         
-        /* Slider labels */
-        .stSlider > label {
-            color: #1a202c !important;
-            font-weight: 600 !important;
-        }
-        
-        /* Radio and checkbox labels */
+        /* All labels must be very visible */
+        .stSlider > label,
         .stRadio > label,
-        .stCheckbox > label {
-            color: #1a202c !important;
-            font-weight: 600 !important;
+        .stCheckbox > label,
+        .stSelectbox > label,
+        .stTextInput > label,
+        .stNumberInput > label {
+            color: #000000 !important;
+            font-weight: 800 !important;
+            font-size: 1.1rem !important;
         }
         
         /* File uploader text */
-        [data-testid="stFileUploader"] span {
-            color: #1a202c !important;
-            font-weight: 500 !important;
+        [data-testid="stFileUploader"] span,
+        [data-testid="stFileUploader"] label,
+        [data-testid="stFileUploader"] p {
+            color: #000000 !important;
+            font-weight: 700 !important;
+            font-size: 1.1rem !important;
         }
         
         /* Download button */
@@ -608,15 +632,15 @@ def create_divider():
     """, unsafe_allow_html=True)
 
 
-def create_developer_card(name, student_id, role="Developer"):
-    """Create a developer credit card"""
+def create_developer_card(name, student_id):
+    """Create a developer credit card with name and ID only"""
     st.markdown(f"""
-    <div style='background: white; border-radius: 12px; padding: 1.5rem;
-                border: 2px solid #e1e8ed; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    <div style='background: white; border-radius: 15px; padding: 2rem;
+                border: 3px solid #667eea; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
                 text-align: center; transition: all 0.3s ease;'>
-        <div style='font-size: 2.5rem; margin-bottom: 0.5rem;'>👤</div>
-        <div style='font-size: 1.2rem; font-weight: 700; color: #1a202c; margin: 0.5rem 0;'>{name}</div>
-        <div style='font-size: 0.95rem; color: #667eea; font-weight: 600; margin: 0.3rem 0;'>{student_id}</div>
-        <div style='font-size: 0.85rem; color: #6c757d; font-weight: 500; margin-top: 0.3rem;'>{role}</div>
+        <div style='font-size: 3rem; margin-bottom: 1rem;'>👤</div>
+        <div style='font-size: 1.4rem; font-weight: 800; color: #1a202c; margin: 0.8rem 0;'>{name}</div>
+        <div style='font-size: 1.1rem; color: #667eea; font-weight: 700; padding: 0.5rem 1rem;
+                    background: #f0f4ff; border-radius: 8px; display: inline-block;'>{student_id}</div>
     </div>
     """, unsafe_allow_html=True)

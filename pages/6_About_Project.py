@@ -259,14 +259,14 @@ st.markdown("""
 col1, col2 = st.columns(2, gap="large")
 
 with col1:
-    create_developer_card("K. Snehalatha", "23751A3347", "Team Lead & ML Engineer")
+    create_developer_card("K. Snehalatha", "23751A3347")
     st.markdown("<br>", unsafe_allow_html=True)
-    create_developer_card("A. Siva Kumar", "23751A3303", "Backend Developer")
+    create_developer_card("A. Siva Kumar", "23751A3303")
 
 with col2:
-    create_developer_card("B. Surendra", "23751A3310", "UI/UX Developer")
+    create_developer_card("B. Surendra", "23751A3310")
     st.markdown("<br>", unsafe_allow_html=True)
-    create_developer_card("Ms. Manjunath", "23751A3359", "Data Scientist")
+    create_developer_card("Ms. Manjunath", "23751A3359")
 
 st.markdown("<br><br>", unsafe_allow_html=True)
 

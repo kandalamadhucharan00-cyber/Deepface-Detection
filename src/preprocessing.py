@@ -204,6 +204,34 @@ def denormalize_image(
     return image
 
 
+def preprocess_image(image, transform: Optional[transforms.Compose] = None) -> torch.Tensor:
+    """
+    Preprocess a PIL Image for inference.
+    
+    Args:
+        image: PIL Image object
+        transform: Optional transform to apply
+        
+    Returns:
+        Preprocessed image tensor
+    """
+    from PIL import Image
+    
+    if transform is None:
+        transform = get_inference_transforms()
+    
+    # Ensure it's a PIL Image
+    if not isinstance(image, Image.Image):
+        raise TypeError(f"Expected PIL Image, got {type(image)}")
+    
+    # Convert to RGB if necessary
+    if image.mode != 'RGB':
+        image = image.convert('RGB')
+    
+    tensor = transform(image)
+    return tensor
+
+
 def preprocess_image_from_path(
     image_path: Path,
     transform: Optional[transforms.Compose] = None
