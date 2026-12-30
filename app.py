@@ -11,7 +11,12 @@ from pathlib import Path
 import json
 from datetime import datetime
 import pandas as pd
+
+# Set matplotlib backend before importing pyplot
+import matplotlib
+matplotlib.use('Agg')  # Use non-interactive backend for Streamlit
 import matplotlib.pyplot as plt
+
 import io
 
 # Page configuration
@@ -960,6 +965,7 @@ def video_detection_page():
                     fig.patch.set_facecolor('white')
                     
                     st.pyplot(fig)
+                    plt.close(fig)  # Clean up figure to prevent memory issues
                     
                     # Suspicious moments
                     if fake_frames > 0:
