@@ -1,0 +1,90 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Large Dataset Files
+datasets/images/
+datasets/videos/*.mp4
+datasets/videos/*.avi
+datasets/videos/*.mov
+datasets/videos/*.mkv
+datasets/videos/test_sample_videos/
+
+# Keep metadata but not videos
+!datasets/videos/metadata.json
+!datasets/videos/sample_submission.csv
+
+# Model Checkpoints (too large for GitHub)
+checkpoints/*.pth
+checkpoints/*.pt
+*.pth
+*.pt
+
+# Keep checkpoint directory structure
+!checkpoints/.gitkeep
+
+# Training Results
+training_results/
+!training_results/.gitkeep
+
+# Temporary Files
+temp/
+tmp/
+*.tmp
+extracted_frames/
+processed_videos/
+
+# Logs
+logs/
+*.log
+
+# System Files
+Thumbs.db
+desktop.ini
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Environment Variables
+.env
+.env.local
+
+# Test outputs
+test_outputs/
+predictions/
