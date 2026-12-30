@@ -110,18 +110,18 @@ def main():
     
     with col2:
         st.markdown(
-            create_metric_card(stats['total_images'], "Images Analyzed", "📸"),
+            create_metric_card(stats['image_count'], "Images Analyzed", "📸"),
             unsafe_allow_html=True
         )
     
     with col3:
         st.markdown(
-            create_metric_card(stats['total_videos'], "Videos Analyzed", "🎥"),
+            create_metric_card(stats['video_count'], "Videos Analyzed", "🎥"),
             unsafe_allow_html=True
         )
     
     with col4:
-        fake_percentage = (stats['total_fake'] / stats['total_detections'] * 100) if stats['total_detections'] > 0 else 0
+        fake_percentage = (stats['deepfake_count'] / stats['total_detections'] * 100) if stats['total_detections'] > 0 else 0
         st.markdown(
             create_metric_card(f"{fake_percentage:.1f}%", "Fake Detected", "⚠️"),
             unsafe_allow_html=True
@@ -140,7 +140,7 @@ def main():
             import pandas as pd
             chart_data = pd.DataFrame({
                 'Category': ['REAL', 'FAKE'],
-                'Count': [stats['total_real'], stats['total_fake']]
+                'Count': [stats['real_count'], stats['deepfake_count']]
             })
             st.bar_chart(chart_data.set_index('Category'))
         
@@ -148,7 +148,7 @@ def main():
             # Image vs Video Chart
             media_data = pd.DataFrame({
                 'Type': ['Images', 'Videos'],
-                'Count': [stats['total_images'], stats['total_videos']]
+                'Count': [stats['image_count'], stats['video_count']]
             })
             st.bar_chart(media_data.set_index('Type'))
         

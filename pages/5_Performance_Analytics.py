@@ -113,15 +113,17 @@ else:
         fig, ax = plt.subplots(figsize=(8, 6))
         
         result_counts = df['result'].value_counts()
-        colors = ['#eb3349', '#11998e']
-        explode = (0.05, 0.05)
+        colors = ['#11998e', '#eb3349']  # Green for Real, Red for Fake
+        
+        # Create explode tuple matching the number of categories
+        explode = tuple(0.05 for _ in range(len(result_counts)))
         
         ax.pie(
             result_counts.values,
             labels=result_counts.index,
             autopct='%1.1f%%',
             startangle=90,
-            colors=colors,
+            colors=colors[:len(result_counts)],
             explode=explode,
             shadow=True,
             textprops={'fontsize': 12, 'weight': 'bold'}
