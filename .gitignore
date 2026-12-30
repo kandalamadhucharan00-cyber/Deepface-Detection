@@ -19,6 +19,7 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+MANIFEST
 
 # Virtual Environment
 venv/
@@ -38,32 +39,16 @@ ENV/
 .ipynb_checkpoints/
 *.ipynb_checkpoints
 
-# Large Dataset Files
-datasets/images/
-datasets/videos/*.mp4
-datasets/videos/*.avi
-datasets/videos/*.mov
-datasets/videos/*.mkv
-datasets/videos/test_sample_videos/
+# Large Dataset Files - DO NOT DEPLOY
+datasets/
+!datasets/.gitkeep
 
-# Keep metadata but not videos
-!datasets/videos/metadata.json
-!datasets/videos/sample_submission.csv
-
-# Model Checkpoints (use LFS for large models)
-checkpoints/*.pth
-checkpoints/*.pt
-
-# Allow model directory for HuggingFace deployment
-!model/*.pth
-!model/*.pt
-
-# Keep checkpoint directory structure
-!checkpoints/.gitkeep
-
-# Training Results
+# Training Results - Local Only
 training_results/
-!training_results/.gitkeep
+checkpoints/
+*.pth.tar
+logs/
+*.log
 
 # Temporary Files
 temp/
@@ -71,10 +56,6 @@ tmp/
 *.tmp
 extracted_frames/
 processed_videos/
-
-# Logs
-logs/
-*.log
 
 # System Files
 Thumbs.db
@@ -86,7 +67,40 @@ desktop.ini
 # Environment Variables
 .env
 .env.local
+.env.production
 
 # Test outputs
 test_outputs/
 predictions/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Documentation (keep only README.md)
+docs/
+*.html
+launch_*.bat
+launch_*.ps1
+*_FIX.md
+*_SUCCESS.md
+*_SUMMARY.md
+*_REPORT.md
+*_INFO.md
+*_STATUS.md
+*_CERTIFICATE.md
+*_SCRIPT.md
+
+# Backup and old files
+*_old.py
+*_backup.py
+*_test.py
+app_*.py
+!app.py
