@@ -22,6 +22,12 @@ from .model_utils import (
     predict_batch
 )
 
+from .visualization import (
+    generate_gradcam_visualization,
+    create_detection_proof_image,
+    generate_attention_map
+)
+
 __all__ = [
     'initialize_session_state',
     'add_detection_to_history',
@@ -33,7 +39,10 @@ __all__ = [
     'generate_video_report',
     'load_model',
     'predict_image',
-    'predict_batch'
+    'predict_batch',
+    'generate_gradcam_visualization',
+    'create_detection_proof_image',
+    'generate_attention_map'
 ]
 
 __version__ = "2.0.0"

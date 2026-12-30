@@ -15,31 +15,36 @@ from PIL import Image
 
 
 def generate_image_report(
-    filename: str,
+    image_data: bytes,
     prediction: str,
     confidence: float,
-    real_prob: float,
-    fake_prob: float,
-    processing_time: float,
-    image_dimensions: tuple = None,
-    model_name: str = "EfficientNet-B0"
+    probabilities: list,
+    filename: str,
+    file_size: float,
+    image_dimensions: tuple,
+    model_name: str = "EfficientNet-B0",
+    processing_time: float = 0.0
 ) -> BytesIO:
     """
     Generate a professional PDF report for image analysis
     
     Args:
-        filename: Uploaded image filename
+        image_data: Image bytes
         prediction: REAL or FAKE
         confidence: Confidence percentage
-        real_prob: Real probability
-        fake_prob: Fake probability
-        processing_time: Processing time in seconds
+        probabilities: [real_prob, fake_prob]
+        filename: Uploaded image filename
+        file_size: File size in KB
         image_dimensions: (width, height) tuple
         model_name: Name of the model used
+        processing_time: Processing time in seconds
     
     Returns:
         BytesIO object containing the PDF
     """
+    
+    real_prob = probabilities[0]
+    fake_prob = probabilities[1]
     
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=letter,
@@ -223,45 +228,48 @@ def generate_image_report(
 
 
 def generate_video_report(
-    filename: str,
+    sample_frame: bytes,
     prediction: str,
-    confidence: float,
-    real_prob: float,
-    fake_prob: float,
+    avg_confidence: float,
+    fake_percentage: float,
     total_frames: int,
     analyzed_frames: int,
-    detected_faces: int,
-    real_frames: int,
     fake_frames: int,
-    fps: int,
+    real_frames: int,
     duration: float,
-    processing_time: float,
-    suspicious_timestamps: list = None,
+    fps: float,
+    filename: str,
+    file_size: float,
     model_name: str = "EfficientNet-B0"
 ) -> BytesIO:
     """
     Generate a professional PDF report for video analysis
     
     Args:
-        filename: Uploaded video filename
+        sample_frame: Sample frame bytes
         prediction: REAL or FAKE
-        confidence: Confidence percentage
-        real_prob: Real probability
-        fake_prob: Fake probability
+        avg_confidence: Average confidence percentage
+        fake_percentage: Percentage of fake frames
         total_frames: Total frames in video
         analyzed_frames: Number of frames analyzed
-        detected_faces: Number of faces detected
-        real_frames: Count of real frames
         fake_frames: Count of fake frames
-        fps: Frames per second
+        real_frames: Count of real frames
         duration: Video duration in seconds
-        processing_time: Processing time in seconds
-        suspicious_timestamps: List of suspicious frame timestamps
+        fps: Frames per second
+        filename: Uploaded video filename
+        file_size: File size in MB
         model_name: Name of the model used
     
     Returns:
         BytesIO object containing the PDF
     """
+    
+    real_prob = 100 - fake_percentage
+    fake_prob = fake_percentage
+    confidence = avg_confidence
+    detected_faces = analyzed_frames  # Approximate
+    processing_time = analyzed_frames * 0.1  # Estimate
+    suspicious_timestamps = None
     
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=letter,

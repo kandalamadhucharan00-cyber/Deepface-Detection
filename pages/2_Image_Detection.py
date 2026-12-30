@@ -170,6 +170,43 @@ with col2:
                 else:
                     st.warning("⚠️ **Low Confidence** - The model is uncertain. Manual review recommended.")
                 
+                # Grad-CAM Visualization - Show which parts are manipulated
+                if is_fake:
+                    st.markdown("<br><br>", unsafe_allow_html=True)
+                    st.markdown("""
+                        <div style='background: white; padding: 2rem; border-radius: 15px; 
+                                    box-shadow: 0 4px 6px rgba(0,0,0,0.1); border: 1px solid #e1e8ed;'>
+                            <h3 style='color: #2c3e50; margin-bottom: 1rem;'>🔬 Manipulation Detection Map</h3>
+                            <p style='color: #6c757d; margin-bottom: 1rem;'>
+                                Red/yellow areas show regions the AI identified as potentially manipulated
+                            </p>
+                        </div>
+                    """, unsafe_allow_html=True)
+                    
+                    with st.spinner("Generating detection proof visualization..."):
+                        try:
+                            from utils.visualization import create_detection_proof_image
+                            from src.preprocessing import preprocess_image
+                            
+                            # Get preprocessed tensor
+                            image_tensor = preprocess_image(image)
+                            
+                            # Generate visualization
+                            proof_image = create_detection_proof_image(
+                                image, model, image_tensor, prediction, confidence
+                            )
+                            
+                            st.image(proof_image, use_container_width=True, 
+                                    caption="Left: Original | Right: AI Detection Heatmap (Red = Manipulated Areas)")
+                            
+                            st.info("💡 **How to interpret:** Brighter red/yellow areas indicate regions where the AI detected manipulation patterns. This visualization uses Grad-CAM technology to show model attention.")
+                            
+                        except Exception as viz_error:
+                            st.warning(f"⚠️ Could not generate visualization: {str(viz_error)}")
+                else:
+                    st.markdown("<br>", unsafe_allow_html=True)
+                    st.info("✅ **Image appears authentic** - No manipulation patterns detected by the AI model.")
+                
                 # Generate PDF Report
                 st.markdown("<br>", unsafe_allow_html=True)
                 st.markdown("""
