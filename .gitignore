@@ -50,11 +50,13 @@ datasets/videos/test_sample_videos/
 !datasets/videos/metadata.json
 !datasets/videos/sample_submission.csv
 
-# Model Checkpoints (too large for GitHub)
+# Model Checkpoints (use LFS for large models)
 checkpoints/*.pth
 checkpoints/*.pt
-*.pth
-*.pt
+
+# Allow model directory for HuggingFace deployment
+!model/*.pth
+!model/*.pt
 
 # Keep checkpoint directory structure
 !checkpoints/.gitkeep

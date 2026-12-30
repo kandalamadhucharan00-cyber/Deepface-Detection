@@ -1,6 +1,5 @@
 """
-DeepFake Detection System
-Core source modules for image and video deepfake detection.
+DeepFake Detection - Source Package
 """
 
 __version__ = "1.0.0"
