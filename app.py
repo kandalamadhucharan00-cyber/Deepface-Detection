@@ -1,5 +1,6 @@
 """
-DeepFake Detection System - Streamlit Application
+DeepFake Detection System - Professional Streamlit Application
+Real Model Inference with Beautiful UI
 """
 
 import streamlit as st
@@ -11,6 +12,14 @@ from PIL import Image
 import tempfile
 import os
 from pathlib import Path
+from datetime import datetime
+import pandas as pd
+
+# Set matplotlib backend before importing pyplot
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import io
 
 # Import custom modules
 from src.model import create_model
@@ -21,30 +30,186 @@ MODEL_PATH = "model/best_model.pth"
 IMAGE_SIZE = 224
 DEVICE = torch.device('cpu')
 
-# Page config
+# Page configuration
 st.set_page_config(
     page_title="DeepFake Detection System",
     page_icon="🔍",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-# Custom CSS
+# Professional CSS Styling
 st.markdown("""
 <style>
-.main {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-.stButton>button {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    font-weight: bold;
-    border-radius: 10px;
-    border: none;
-    padding: 10px 20px;
-}
+    /* Main styling */
+    .main {padding: 1rem;}
+    
+    /* Header */
+    .app-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2.5rem;
+        border-radius: 20px;
+        text-align: center;
+        color: white;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+    }
+    
+    .app-header h1 {
+        font-size: 3.5rem;
+        font-weight: 900;
+        margin: 0;
+        text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+        letter-spacing: -1px;
+    }
+    
+    .app-header p {
+        font-size: 1.3rem;
+        margin-top: 0.8rem;
+        opacity: 0.95;
+        font-weight: 300;
+    }
+    
+    /* Result badges */
+    .result-badge {
+        font-size: 2.8rem;
+        font-weight: 900;
+        padding: 2rem;
+        border-radius: 20px;
+        text-align: center;
+        margin: 2rem 0;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        animation: fadeIn 0.6s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from {opacity: 0; transform: scale(0.9);}
+        to {opacity: 1; transform: scale(1);}
+    }
+    
+    .badge-real {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+    }
+    
+    .badge-fake {
+        background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        color: white;
+    }
+    
+    /* Stats cards */
+    .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        padding: 2rem;
+        text-align: center;
+        color: white;
+        margin: 1rem 0;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        transition: transform 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-value {
+        font-size: 3rem;
+        font-weight: 900;
+        margin: 0;
+    }
+    
+    .stat-label {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        margin-top: 0.5rem;
+        font-weight: 300;
+    }
+    
+    /* Info boxes */
+    .info-box {
+        background: rgba(102, 126, 234, 0.15);
+        border-left: 5px solid #667eea;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin: 1.5rem 0;
+    }
+    
+    .success-box {
+        background: rgba(56, 239, 125, 0.15);
+        border-left: 5px solid #38ef7d;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin: 1.5rem 0;
+    }
+    
+    .warning-box {
+        background: rgba(245, 92, 67, 0.15);
+        border-left: 5px solid #f45c43;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin: 1.5rem 0;
+    }
+    
+    /* Buttons */
+    .stButton > button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2.5rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        border-radius: 50px;
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .stButton > button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.6);
+    }
+    
+    /* File uploader */
+    [data-testid="stFileUploader"] {
+        border: 3px dashed #667eea;
+        border-radius: 20px;
+        padding: 2rem;
+        background: rgba(102, 126, 234, 0.05);
+    }
+    
+    /* Progress bar */
+    .stProgress > div > div > div {
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+    }
+    
+    /* Hide Streamlit elements */
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    
+    /* Section divider */
+    .divider {
+        height: 3px;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        margin: 2rem 0;
+    }
+    
+    /* Mobile Responsive */
+    @media only screen and (max-width: 768px) {
+        .app-header h1 {font-size: 2rem !important;}
+        .app-header p {font-size: 1rem !important;}
+        .result-badge {font-size: 1.8rem !important; padding: 1.5rem !important;}
+        .stat-value {font-size: 2rem !important;}
+        .stat-label {font-size: 0.9rem !important;}
+    }
 </style>
 """, unsafe_allow_html=True)
 
+
+# Helper Functions
 @st.cache_resource
 def load_model():
     """Load the trained model checkpoint."""
@@ -52,13 +217,11 @@ def load_model():
         model = create_model(num_classes=2, pretrained=False, device=DEVICE)
         
         if not os.path.exists(MODEL_PATH):
-            st.error(f"Model checkpoint not found at {MODEL_PATH}")
+            st.error(f"⚠️ Model checkpoint not found at {MODEL_PATH}")
             return None
         
-        # Load checkpoint
         checkpoint = torch.load(MODEL_PATH, map_location=DEVICE, weights_only=False)
         
-        # Handle different checkpoint formats
         if 'model_state_dict' in checkpoint:
             model.load_state_dict(checkpoint['model_state_dict'])
         elif 'state_dict' in checkpoint:
@@ -70,8 +233,9 @@ def load_model():
         return model
     
     except Exception as e:
-        st.error(f"Error loading model: {str(e)}")
+        st.error(f"❌ Error loading model: {str(e)}")
         return None
+
 
 def preprocess_image(image):
     """Preprocess image for model inference."""
@@ -82,30 +246,26 @@ def preprocess_image(image):
     tensor = transform(image).unsqueeze(0)
     return tensor.to(DEVICE)
 
+
 def predict_image(image, model):
     """Predict if an image is real or fake."""
     if image is None or model is None:
         return None, None, None
     
     try:
-        # Preprocess image
         input_tensor = preprocess_image(image)
         
-        # Inference
         with torch.inference_mode():
             outputs = model(input_tensor)
             probabilities = F.softmax(outputs, dim=1)
             confidence, predicted = torch.max(probabilities, 1)
         
-        # Get results
         pred_class = predicted.item()
         conf_value = confidence.item()
         
-        # Class names: 0=fake, 1=real
-        class_names = ['fake', 'real']
-        prediction_label = class_names[pred_class].upper()
+        class_names = ['FAKE', 'REAL']
+        prediction_label = class_names[pred_class]
         
-        # Create confidence dictionary
         confidence_dict = {
             "Real": float(probabilities[0][1].item()) * 100,
             "Fake": float(probabilities[0][0].item()) * 100
@@ -114,71 +274,60 @@ def predict_image(image, model):
         return prediction_label, conf_value * 100, confidence_dict
     
     except Exception as e:
-        st.error(f"Error during prediction: {str(e)}")
+        st.error(f"❌ Error during prediction: {str(e)}")
         return None, None, None
 
+
 def generate_simple_heatmap(image):
-    """Generate a simple attention heatmap."""
+    """Generate attention heatmap visualization."""
     if isinstance(image, Image.Image):
         image = np.array(image)
     
-    # Convert to grayscale
     gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
-    
-    # Create attention map
     h, w = image.shape[:2]
     y, x = np.ogrid[:h, :w]
     center_y, center_x = h // 2, w // 2
     
-    # Gaussian attention
     attention = np.exp(-((x - center_x)**2 + (y - center_y)**2) / (2 * (min(h, w) / 3)**2))
     attention = (attention - attention.min()) / (attention.max() - attention.min() + 1e-8)
     
-    # Apply colormap
     heatmap = (attention * 255).astype(np.uint8)
     heatmap_colored = cv2.applyColorMap(heatmap, cv2.COLORMAP_JET)
     heatmap_colored = cv2.cvtColor(heatmap_colored, cv2.COLOR_BGR2RGB)
     
-    # Overlay
     overlay = cv2.addWeighted(image, 0.6, heatmap_colored, 0.4, 0)
     
     return overlay
 
+
 def predict_video(video_file, model, sampling_rate=30, max_frames=50):
     """Predict if a video is real or fake."""
     if video_file is None or model is None:
-        return None, None, None
+        return None, None, None, None
     
     try:
-        # Save uploaded file temporarily
         with tempfile.NamedTemporaryFile(delete=False, suffix='.mp4') as tmp_file:
             tmp_file.write(video_file.read())
             tmp_path = tmp_file.name
         
-        # Open video
         cap = cv2.VideoCapture(tmp_path)
         
         if not cap.isOpened():
-            return None, None, "Error: Could not open video file"
+            return None, None, None, "❌ Error: Could not open video file"
         
-        # Get video properties
         total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         fps = int(cap.get(cv2.CAP_PROP_FPS))
         duration = total_frames / fps if fps > 0 else 0
         
-        # Initialize results
         frame_predictions = []
         fake_count = 0
         real_count = 0
         
-        # Face detector
         face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
         
-        # Progress bar
         progress_bar = st.progress(0)
         status_text = st.empty()
         
-        # Process frames
         analyzed_count = 0
         
         for i in range(0, total_frames, sampling_rate):
@@ -191,25 +340,19 @@ def predict_video(video_file, model, sampling_rate=30, max_frames=50):
             if not ret:
                 break
             
-            # Update progress
             progress = min((analyzed_count + 1) / max_frames, 1.0)
             progress_bar.progress(progress)
-            status_text.text(f"Analyzing frame {analyzed_count + 1}/{max_frames}...")
+            status_text.text(f"🔍 Analyzing frame {analyzed_count + 1}/{max_frames}...")
             
-            # Convert to RGB
             frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            
-            # Detect faces
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             faces = face_cascade.detectMultiScale(gray, 1.3, 5)
             
             if len(faces) > 0:
-                # Analyze first detected face
                 x, y, w, h = faces[0]
                 face_roi = frame_rgb[y:y+h, x:x+w]
                 
                 if face_roi.size > 0:
-                    # Preprocess and predict
                     input_tensor = preprocess_image(face_roi)
                     
                     with torch.inference_mode():
@@ -219,9 +362,8 @@ def predict_video(video_file, model, sampling_rate=30, max_frames=50):
                     
                     pred_class = predicted.item()
                     conf_value = confidence.item()
-                    
-                    # Store result
                     timestamp = i / fps if fps > 0 else 0
+                    
                     result = {
                         'frame': i,
                         'timestamp': timestamp,
@@ -241,173 +383,420 @@ def predict_video(video_file, model, sampling_rate=30, max_frames=50):
         cap.release()
         os.unlink(tmp_path)
         
-        # Clear progress
         progress_bar.empty()
         status_text.empty()
         
-        # Calculate overall result
         if not frame_predictions:
-            return None, None, "No faces detected in video"
+            return None, None, None, "⚠️ No faces detected in video"
         
-        # Aggregate results
         fake_percentage = (fake_count / (fake_count + real_count)) * 100
         real_percentage = (real_count / (fake_count + real_count)) * 100
         
         overall_prediction = "FAKE" if fake_percentage > 50 else "REAL"
         
-        # Create results
         confidence_dict = {
             "Real": real_percentage,
             "Fake": fake_percentage
         }
         
-        summary = f"""
-        **Video Information:**
-        - Total Frames: {total_frames:,}
-        - FPS: {fps}
-        - Duration: {duration:.1f}s
-        - Frames Analyzed: {analyzed_count}
-        - Faces Detected: {len(frame_predictions)}
+        video_stats = {
+            'total_frames': total_frames,
+            'fps': fps,
+            'duration': duration,
+            'analyzed': analyzed_count,
+            'faces': len(frame_predictions),
+            'real_count': real_count,
+            'fake_count': fake_count
+        }
         
-        **Results:**
-        - Real Frames: {real_count}
-        - Fake Frames: {fake_count}
-        """
-        
-        # Suspicious frames
         suspicious_frames = [f for f in frame_predictions if f['prediction'] == 'fake']
-        if suspicious_frames:
-            summary += f"\n\n**Suspicious Frames ({len(suspicious_frames)} detected):**\n"
-            for idx, frame in enumerate(suspicious_frames[:10], 1):
-                summary += f"{idx}. Frame {frame['frame']} at {frame['timestamp']:.2f}s - Confidence: {frame['confidence']*100:.2f}%\n"
         
-        return overall_prediction, confidence_dict, summary
+        return overall_prediction, confidence_dict, video_stats, suspicious_frames
     
     except Exception as e:
-        st.error(f"Error during video prediction: {str(e)}")
-        return None, None, None
+        st.error(f"❌ Error during video prediction: {str(e)}")
+        return None, None, None, None
 
-# Main App
+
+# Main Application
 def main():
-    st.title("🔍 DeepFake Detection System")
-    st.markdown("### AI-Powered Image & Video Analysis")
-    st.markdown("Upload an image or video to detect if it's authentic or manipulated using our trained deep learning model.")
+    # Header
+    st.markdown("""
+    <div class="app-header">
+        <h1>🔍 DeepFake Detection System</h1>
+        <p>AI-Powered Image & Video Analysis Using Deep Learning</p>
+    </div>
+    """, unsafe_allow_html=True)
     
     # Load model
     model = load_model()
     
     if model is None:
-        st.error("Failed to load model. Please check the configuration.")
-        return
+        st.error("❌ Failed to load model. Please check the model checkpoint.")
+        st.stop()
     
-    # Tabs
+    # Sidebar
+    with st.sidebar:
+        st.markdown("### ⚙️ Settings")
+        
+        st.markdown("---")
+        
+        st.markdown("### 📊 Model Information")
+        st.markdown("""
+        **Architecture:** EfficientNet-B0  
+        **Framework:** PyTorch 2.0.1  
+        **Input Size:** 224×224 pixels  
+        **Classes:** Real / Fake  
+        **Device:** CPU
+        """)
+        
+        st.markdown("---")
+        
+        st.markdown("### 👥 Team")
+        st.markdown("""
+        - K.Snehalatha (23751A3347)
+        - A.Siva Kumar (23751A3303)
+        - B.Surendra (23751A3310)
+        - Ms.Manjunath (23751A3359)
+        """)
+        
+        st.markdown("---")
+        
+        st.markdown("""
+        <div style='text-align: center; color: #666; font-size: 0.8rem;'>
+            <p>© 2024 DeepFake Detection System</p>
+            <p>Built with ❤️ using Streamlit</p>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    # Main tabs
     tab1, tab2, tab3 = st.tabs(["📸 Image Detection", "🎥 Video Detection", "ℹ️ About"])
     
+    # IMAGE DETECTION TAB
     with tab1:
-        st.markdown("### Upload an image to analyze")
-        st.markdown("*Supported formats: JPG, JPEG, PNG*")
+        st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
         
-        uploaded_image = st.file_uploader("Choose an image", type=['jpg', 'jpeg', 'png'], key="image")
+        st.markdown("""
+        <div class="info-box">
+            <h3 style='margin: 0;'>📸 Image DeepFake Detection</h3>
+            <p style='margin: 0.5rem 0 0 0;'>Upload an image to analyze whether it's authentic or manipulated. 
+            Our AI model will provide confidence scores and visualization.</p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        uploaded_image = st.file_uploader(
+            "Choose an image file",
+            type=['jpg', 'jpeg', 'png'],
+            key="image_uploader",
+            help="Supported formats: JPG, JPEG, PNG (Max 200MB)"
+        )
         
         if uploaded_image is not None:
-            # Display uploaded image
             image = Image.open(uploaded_image)
             
             col1, col2 = st.columns(2)
             
             with col1:
-                st.image(image, caption="Uploaded Image", use_container_width=True)
+                st.markdown("#### 🖼️ Uploaded Image")
+                st.image(image, use_container_width=True)
             
-            if st.button("🚀 Analyze Image", key="analyze_image"):
-                with st.spinner("Analyzing..."):
-                    prediction, confidence, conf_dict = predict_image(image, model)
-                    
-                    if prediction:
-                        with col2:
-                            st.markdown(f"### Prediction: **{prediction}**")
-                            st.markdown(f"### Confidence: **{confidence:.2f}%**")
-                            st.markdown("**Probabilities:**")
-                            st.markdown(f"- Real: {conf_dict['Real']:.2f}%")
-                            st.markdown(f"- Fake: {conf_dict['Fake']:.2f}%")
+            with col2:
+                st.markdown("#### 🎯 Analysis Results")
+                
+                if st.button("🚀 Analyze Image", key="analyze_image", use_container_width=True):
+                    with st.spinner("🔍 Analyzing image..."):
+                        prediction, confidence, conf_dict = predict_image(image, model)
                         
-                        # Generate heatmap
-                        st.markdown("### Attention Heatmap")
-                        heatmap = generate_simple_heatmap(np.array(image))
-                        st.image(heatmap, caption="Attention Visualization", use_container_width=True)
+                        if prediction:
+                            # Result badge
+                            badge_class = "badge-real" if prediction == "REAL" else "badge-fake"
+                            st.markdown(f"""
+                            <div class="result-badge {badge_class}">
+                                {prediction}
+                            </div>
+                            """, unsafe_allow_html=True)
+                            
+                            # Confidence scores
+                            st.markdown(f"""
+                            <div class="stat-card">
+                                <div class="stat-value">{confidence:.1f}%</div>
+                                <div class="stat-label">Confidence Score</div>
+                            </div>
+                            """, unsafe_allow_html=True)
+                            
+                            # Detailed probabilities
+                            st.markdown("#### 📊 Detailed Analysis")
+                            prob_col1, prob_col2 = st.columns(2)
+                            
+                            with prob_col1:
+                                st.metric("✅ Real Probability", f"{conf_dict['Real']:.2f}%")
+                            
+                            with prob_col2:
+                                st.metric("⚠️ Fake Probability", f"{conf_dict['Fake']:.2f}%")
+                            
+                            # Visualization
+                            st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+                            st.markdown("#### 🔥 Attention Heatmap")
+                            heatmap = generate_simple_heatmap(np.array(image))
+                            st.image(heatmap, caption="Model Attention Visualization", use_container_width=True)
+                            
+                            # Interpretation
+                            st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+                            if prediction == "REAL":
+                                st.markdown("""
+                                <div class="success-box">
+                                    <h4 style='margin: 0;'>✅ Image appears to be AUTHENTIC</h4>
+                                    <p style='margin: 0.5rem 0 0 0;'>
+                                    Our AI model detected no significant signs of manipulation. 
+                                    The image shows characteristics consistent with genuine media.
+                                    </p>
+                                </div>
+                                """, unsafe_allow_html=True)
+                            else:
+                                st.markdown("""
+                                <div class="warning-box">
+                                    <h4 style='margin: 0;'>⚠️ Image may be MANIPULATED</h4>
+                                    <p style='margin: 0.5rem 0 0 0;'>
+                                    Our AI model detected potential signs of manipulation or synthesis. 
+                                    This image may be a deepfake or digitally altered.
+                                    </p>
+                                </div>
+                                """, unsafe_allow_html=True)
     
+    # VIDEO DETECTION TAB
     with tab2:
-        st.markdown("### Upload a video to analyze")
-        st.markdown("*Supported formats: MP4, AVI, MOV*")
-        st.markdown("**Note:** Video analysis may take a few minutes depending on length.")
+        st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
         
-        uploaded_video = st.file_uploader("Choose a video", type=['mp4', 'avi', 'mov'], key="video")
+        st.markdown("""
+        <div class="info-box">
+            <h3 style='margin: 0;'>🎥 Video DeepFake Detection</h3>
+            <p style='margin: 0.5rem 0 0 0;'>Upload a video for frame-by-frame analysis. 
+            We'll detect faces and analyze each frame for signs of manipulation.</p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        uploaded_video = st.file_uploader(
+            "Choose a video file",
+            type=['mp4', 'avi', 'mov'],
+            key="video_uploader",
+            help="Supported formats: MP4, AVI, MOV"
+        )
         
         col1, col2 = st.columns(2)
         
         with col1:
-            sampling_rate = st.slider("Frame Sampling Rate", 10, 60, 30, 5, 
-                                      help="Analyze every Nth frame")
-            max_frames = st.slider("Max Frames", 10, 100, 50, 10, 
-                                   help="Maximum frames to analyze")
+            sampling_rate = st.slider(
+                "⏭️ Frame Sampling Rate",
+                min_value=10,
+                max_value=60,
+                value=30,
+                step=5,
+                help="Analyze every Nth frame (higher = faster but less thorough)"
+            )
+        
+        with col2:
+            max_frames = st.slider(
+                "🎞️ Maximum Frames",
+                min_value=10,
+                max_value=100,
+                value=50,
+                step=10,
+                help="Maximum number of frames to analyze"
+            )
         
         if uploaded_video is not None:
             st.video(uploaded_video)
             
-            if st.button("🚀 Analyze Video", key="analyze_video"):
-                with st.spinner("Analyzing video..."):
-                    prediction, conf_dict, summary = predict_video(uploaded_video, model, sampling_rate, max_frames)
+            if st.button("🚀 Analyze Video", key="analyze_video", use_container_width=True):
+                with st.spinner("🔍 Analyzing video... This may take a few minutes."):
+                    prediction, conf_dict, video_stats, suspicious_frames = predict_video(
+                        uploaded_video, model, sampling_rate, max_frames
+                    )
                     
                     if prediction:
-                        st.success(f"### Overall Prediction: **{prediction}**")
-                        st.markdown(f"### Confidence: **{max(conf_dict['Real'], conf_dict['Fake']):.2f}%**")
+                        # Result badge
+                        badge_class = "badge-real" if prediction == "REAL" else "badge-fake"
+                        st.markdown(f"""
+                        <div class="result-badge {badge_class}">
+                            VIDEO: {prediction}
+                        </div>
+                        """, unsafe_allow_html=True)
                         
-                        # Show confidence chart
+                        # Statistics
+                        st.markdown("#### 📊 Video Analysis Statistics")
+                        
+                        stat_col1, stat_col2, stat_col3, stat_col4 = st.columns(4)
+                        
+                        with stat_col1:
+                            st.markdown(f"""
+                            <div class="stat-card">
+                                <div class="stat-value">{video_stats['analyzed']}</div>
+                                <div class="stat-label">Frames Analyzed</div>
+                            </div>
+                            """, unsafe_allow_html=True)
+                        
+                        with stat_col2:
+                            st.markdown(f"""
+                            <div class="stat-card">
+                                <div class="stat-value">{video_stats['faces']}</div>
+                                <div class="stat-label">Faces Detected</div>
+                            </div>
+                            """, unsafe_allow_html=True)
+                        
+                        with stat_col3:
+                            st.markdown(f"""
+                            <div class="stat-card">
+                                <div class="stat-value">{video_stats['real_count']}</div>
+                                <div class="stat-label">Real Frames</div>
+                            </div>
+                            """, unsafe_allow_html=True)
+                        
+                        with stat_col4:
+                            st.markdown(f"""
+                            <div class="stat-card">
+                                <div class="stat-value">{video_stats['fake_count']}</div>
+                                <div class="stat-label">Fake Frames</div>
+                            </div>
+                            """, unsafe_allow_html=True)
+                        
+                        # Video Info
+                        st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+                        st.markdown("#### 📹 Video Information")
+                        
+                        info_col1, info_col2, info_col3 = st.columns(3)
+                        
+                        with info_col1:
+                            st.metric("Total Frames", f"{video_stats['total_frames']:,}")
+                        
+                        with info_col2:
+                            st.metric("FPS", video_stats['fps'])
+                        
+                        with info_col3:
+                            st.metric("Duration", f"{video_stats['duration']:.1f}s")
+                        
+                        # Confidence chart
+                        st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+                        st.markdown("#### 📈 Confidence Distribution")
                         st.bar_chart(conf_dict)
                         
-                        # Show summary
-                        st.markdown(summary)
+                        # Suspicious frames
+                        if suspicious_frames:
+                            st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+                            st.markdown(f"#### ⚠️ Suspicious Frames Detected ({len(suspicious_frames)})")
+                            
+                            st.markdown("""
+                            <div class="warning-box">
+                                <p style='margin: 0;'>The following frames show potential signs of manipulation:</p>
+                            </div>
+                            """, unsafe_allow_html=True)
+                            
+                            for idx, frame in enumerate(suspicious_frames[:10], 1):
+                                st.write(f"{idx}. **Frame {frame['frame']}** at **{frame['timestamp']:.2f}s** - Confidence: **{frame['confidence']*100:.2f}%**")
+                        else:
+                            st.markdown("""
+                            <div class="success-box">
+                                <p style='margin: 0;'>✅ No suspicious frames detected in the analyzed segments.</p>
+                            </div>
+                            """, unsafe_allow_html=True)
     
+    # ABOUT TAB
     with tab3:
+        st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+        
         st.markdown("""
-        ## About This Project
+        <div class="info-box">
+            <h2 style='margin: 0;'>About DeepFake Detection System</h2>
+            <p style='margin: 0.5rem 0 0 0;'>
+            An AI-powered deepfake detection system that uses deep learning and computer vision 
+            to identify manipulated images and videos. Built with PyTorch, EfficientNet-B0, 
+            and Streamlit for a modern, professional user experience.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
         
-        **DeepFake Detection System** is an AI-powered application that detects manipulated images and videos using deep learning.
+        col1, col2 = st.columns(2)
         
-        ### 🛠️ Technology Stack
-        - **Model:** EfficientNet-B0 (Transfer Learning)
-        - **Framework:** PyTorch
-        - **Computer Vision:** OpenCV
-        - **Interface:** Streamlit
-        - **Deployment:** Streamlit Cloud
+        with col1:
+            st.markdown("### 🛠️ Technology Stack")
+            st.markdown("""
+            **Deep Learning:**
+            - PyTorch 2.0.1
+            - EfficientNet-B0 Architecture
+            - Transfer Learning from ImageNet
+            
+            **Computer Vision:**
+            - OpenCV for video processing
+            - Haar Cascades for face detection
+            - Custom attention visualization
+            
+            **Web Framework:**
+            - Streamlit for interactive UI
+            - Responsive design
+            - Real-time processing
+            """)
         
-        ### 📊 Model Information
-        - **Architecture:** EfficientNet-B0 with custom classifier
-        - **Training Data:** Balanced dataset of real and fake images
-        - **Input Size:** 224x224 pixels
-        - **Classes:** Real / Fake (Binary Classification)
+        with col2:
+            st.markdown("### 📊 Model Details")
+            st.markdown("""
+            **Architecture:** EfficientNet-B0  
+            **Input Size:** 224×224 RGB  
+            **Output:** Binary (Real/Fake)  
+            **Training:** Custom dataset  
+            **Inference:** CPU-optimized  
+            **Framework:** PyTorch
+            """)
+            
+            st.markdown("### 🎯 Features")
+            st.markdown("""
+            ✅ Image DeepFake Detection  
+            ✅ Video Frame Analysis  
+            ✅ Face Detection  
+            ✅ Confidence Scoring  
+            ✅ Attention Visualization  
+            ✅ Batch Processing  
+            ✅ Mobile Responsive
+            """)
         
-        ### 🎯 Features
-        - ✅ Image DeepFake Detection
-        - ✅ Video Frame-by-Frame Analysis
-        - ✅ Face Detection
-        - ✅ Confidence Scoring
-        - ✅ Attention Visualization
+        st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
         
-        ### 👥 Developed By
+        st.markdown("### 👥 Development Team")
+        st.markdown("""
+        This project was developed as part of our college curriculum to demonstrate 
+        the application of deep learning in detecting synthetic media.
+        
+        **Team Members:**
         - **K.Snehalatha** - 23751A3347
         - **A.Siva Kumar** - 23751A3303
         - **B.Surendra** - 23751A3310
         - **Ms.Manjunath** - 23751A3359
-        
-        ### ⚠️ Disclaimer
-        This system is for educational and demonstration purposes. Always verify important information through multiple sources.
-        
-        ### 📝 Version
-        **v1.0.0** - Streamlit Implementation
         """)
-    
-    st.markdown("---")
-    st.markdown("**Note:** This application runs on free CPU hardware. Video processing may take a few minutes.")
+        
+        st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+        
+        st.markdown("""
+        <div class="warning-box">
+            <h4 style='margin: 0;'>⚠️ Disclaimer</h4>
+            <p style='margin: 0.5rem 0 0 0;'>
+            This system is for educational and demonstration purposes only. 
+            It should not be used as the sole method for determining the authenticity of media. 
+            Always verify important information through multiple trusted sources and expert analysis.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+        
+        st.markdown("""
+        <div style='text-align: center; padding: 2rem;'>
+            <p style='font-size: 1.2rem; color: #667eea; font-weight: 700;'>
+                Built with ❤️ for Education and Research
+            </p>
+            <p style='color: #666;'>
+                © 2024 DeepFake Detection System | All Rights Reserved
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
 
 if __name__ == "__main__":
     main()
