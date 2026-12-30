@@ -1,9 +1,8 @@
 """
-DeepFake Detection System - Gradio Application
-Deployed on Hugging Face Spaces
+DeepFake Detection System - Streamlit Application
 """
 
-import gradio as gr
+import streamlit as st
 import torch
 import torch.nn.functional as F
 import cv2
@@ -12,37 +11,52 @@ from PIL import Image
 import tempfile
 import os
 from pathlib import Path
-import json
-from datetime import datetime
 
 # Import custom modules
 from src.model import create_model
-from src.preprocessing import get_inference_transforms, IMAGENET_MEAN, IMAGENET_STD
+from src.preprocessing import get_inference_transforms
 
 # Configuration
 MODEL_PATH = "model/best_model.pth"
 IMAGE_SIZE = 224
-DEVICE = torch.device('cpu')  # Hugging Face free tier uses CPU
+DEVICE = torch.device('cpu')
 
-# Global model variable
-model = None
+# Page config
+st.set_page_config(
+    page_title="DeepFake Detection System",
+    page_icon="🔍",
+    layout="wide"
+)
 
+# Custom CSS
+st.markdown("""
+<style>
+.main {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+.stButton>button {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: bold;
+    border-radius: 10px;
+    border: none;
+    padding: 10px 20px;
+}
+</style>
+""", unsafe_allow_html=True)
+
+@st.cache_resource
 def load_model():
     """Load the trained model checkpoint."""
-    global model
-    
-    if model is not None:
-        return model
-    
     try:
-        print("Loading model...")
         model = create_model(num_classes=2, pretrained=False, device=DEVICE)
         
         if not os.path.exists(MODEL_PATH):
-            raise FileNotFoundError(f"Model checkpoint not found at {MODEL_PATH}")
+            st.error(f"Model checkpoint not found at {MODEL_PATH}")
+            return None
         
         # Load checkpoint
-        checkpoint = torch.load(MODEL_PATH, map_location=DEVICE)
+        checkpoint = torch.load(MODEL_PATH, map_location=DEVICE, weights_only=False)
         
         # Handle different checkpoint formats
         if 'model_state_dict' in checkpoint:
@@ -53,47 +67,27 @@ def load_model():
             model.load_state_dict(checkpoint)
         
         model.eval()
-        print("Model loaded successfully!")
         return model
     
     except Exception as e:
-        print(f"Error loading model: {e}")
-        raise Exception(f"Failed to load model: {str(e)}")
+        st.error(f"Error loading model: {str(e)}")
+        return None
 
 def preprocess_image(image):
-    """
-    Preprocess image for model inference.
-    
-    Args:
-        image: PIL Image or numpy array
-        
-    Returns:
-        Preprocessed tensor
-    """
+    """Preprocess image for model inference."""
     if isinstance(image, np.ndarray):
         image = Image.fromarray(image.astype('uint8'), 'RGB')
     
     transform = get_inference_transforms(image_size=IMAGE_SIZE)
-    tensor = transform(image).unsqueeze(0)  # Add batch dimension
+    tensor = transform(image).unsqueeze(0)
     return tensor.to(DEVICE)
 
-def predict_image(image):
-    """
-    Predict if an image is real or fake.
-    
-    Args:
-        image: PIL Image or numpy array
-        
-    Returns:
-        tuple: (prediction_label, confidence_dict, heatmap_image)
-    """
-    if image is None:
-        return "No image uploaded", {}, None
+def predict_image(image, model):
+    """Predict if an image is real or fake."""
+    if image is None or model is None:
+        return None, None, None
     
     try:
-        # Load model
-        model = load_model()
-        
         # Preprocess image
         input_tensor = preprocess_image(image)
         
@@ -107,53 +101,37 @@ def predict_image(image):
         pred_class = predicted.item()
         conf_value = confidence.item()
         
-        # Class names: 0=fake, 1=real (alphabetical order from ImageFolder)
+        # Class names: 0=fake, 1=real
         class_names = ['fake', 'real']
         prediction_label = class_names[pred_class].upper()
         
         # Create confidence dictionary
         confidence_dict = {
-            "Real": float(probabilities[0][1].item()),
-            "Fake": float(probabilities[0][0].item())
+            "Real": float(probabilities[0][1].item()) * 100,
+            "Fake": float(probabilities[0][0].item()) * 100
         }
         
-        # Create result text
-        result_text = f"### Prediction: **{prediction_label}**\n"
-        result_text += f"### Confidence: **{conf_value*100:.2f}%**\n\n"
-        result_text += f"**Probabilities:**\n"
-        result_text += f"- Real: {confidence_dict['Real']*100:.2f}%\n"
-        result_text += f"- Fake: {confidence_dict['Fake']*100:.2f}%"
-        
-        # Generate simple heatmap (attention visualization)
-        heatmap = generate_simple_heatmap(image)
-        
-        return result_text, confidence_dict, heatmap
+        return prediction_label, conf_value * 100, confidence_dict
     
     except Exception as e:
-        error_msg = f"Error during prediction: {str(e)}"
-        print(error_msg)
-        return f"❌ {error_msg}", {}, None
+        st.error(f"Error during prediction: {str(e)}")
+        return None, None, None
 
 def generate_simple_heatmap(image):
-    """Generate a simple attention heatmap for visualization."""
+    """Generate a simple attention heatmap."""
     if isinstance(image, Image.Image):
         image = np.array(image)
     
-    # Convert to grayscale for edge detection
+    # Convert to grayscale
     gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
     
-    # Apply Gaussian blur
-    blur = cv2.GaussianBlur(gray, (21, 21), 0)
-    
-    # Create a simple attention map (focus on center and edges)
+    # Create attention map
     h, w = image.shape[:2]
     y, x = np.ogrid[:h, :w]
     center_y, center_x = h // 2, w // 2
     
-    # Gaussian attention centered on image
+    # Gaussian attention
     attention = np.exp(-((x - center_x)**2 + (y - center_y)**2) / (2 * (min(h, w) / 3)**2))
-    
-    # Normalize
     attention = (attention - attention.min()) / (attention.max() - attention.min() + 1e-8)
     
     # Apply colormap
@@ -161,38 +139,27 @@ def generate_simple_heatmap(image):
     heatmap_colored = cv2.applyColorMap(heatmap, cv2.COLORMAP_JET)
     heatmap_colored = cv2.cvtColor(heatmap_colored, cv2.COLOR_BGR2RGB)
     
-    # Resize to match input image
-    heatmap_colored = cv2.resize(heatmap_colored, (w, h))
-    
-    # Overlay on original image
+    # Overlay
     overlay = cv2.addWeighted(image, 0.6, heatmap_colored, 0.4, 0)
     
     return overlay
 
-def predict_video(video_file, sampling_rate=30, max_frames=50):
-    """
-    Predict if a video is real or fake by analyzing frames.
-    
-    Args:
-        video_file: Path to video file
-        sampling_rate: Analyze every Nth frame
-        max_frames: Maximum number of frames to analyze
-        
-    Returns:
-        tuple: (result_text, confidence_dict, frame_analysis_text)
-    """
-    if video_file is None:
-        return "No video uploaded", {}, ""
+def predict_video(video_file, model, sampling_rate=30, max_frames=50):
+    """Predict if a video is real or fake."""
+    if video_file is None or model is None:
+        return None, None, None
     
     try:
-        # Load model
-        model = load_model()
+        # Save uploaded file temporarily
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.mp4') as tmp_file:
+            tmp_file.write(video_file.read())
+            tmp_path = tmp_file.name
         
         # Open video
-        cap = cv2.VideoCapture(video_file)
+        cap = cv2.VideoCapture(tmp_path)
         
         if not cap.isOpened():
-            return "❌ Error: Could not open video file", {}, ""
+            return None, None, "Error: Could not open video file"
         
         # Get video properties
         total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -207,8 +174,11 @@ def predict_video(video_file, sampling_rate=30, max_frames=50):
         # Face detector
         face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
         
+        # Progress bar
+        progress_bar = st.progress(0)
+        status_text = st.empty()
+        
         # Process frames
-        frame_count = 0
         analyzed_count = 0
         
         for i in range(0, total_frames, sampling_rate):
@@ -220,6 +190,11 @@ def predict_video(video_file, sampling_rate=30, max_frames=50):
             
             if not ret:
                 break
+            
+            # Update progress
+            progress = min((analyzed_count + 1) / max_frames, 1.0)
+            progress_bar.progress(progress)
+            status_text.text(f"Analyzing frame {analyzed_count + 1}/{max_frames}...")
             
             # Convert to RGB
             frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
@@ -264,10 +239,15 @@ def predict_video(video_file, sampling_rate=30, max_frames=50):
                     analyzed_count += 1
         
         cap.release()
+        os.unlink(tmp_path)
+        
+        # Clear progress
+        progress_bar.empty()
+        status_text.empty()
         
         # Calculate overall result
         if not frame_predictions:
-            return "❌ No faces detected in video", {}, "No frames were analyzed"
+            return None, None, "No faces detected in video"
         
         # Aggregate results
         fake_percentage = (fake_count / (fake_count + real_count)) * 100
@@ -275,196 +255,159 @@ def predict_video(video_file, sampling_rate=30, max_frames=50):
         
         overall_prediction = "FAKE" if fake_percentage > 50 else "REAL"
         
-        # Create result text
-        result_text = f"### Video Analysis Complete\n\n"
-        result_text += f"**Overall Prediction:** **{overall_prediction}**\n"
-        result_text += f"**Confidence:** **{max(fake_percentage, real_percentage):.2f}%**\n\n"
-        result_text += f"**Video Information:**\n"
-        result_text += f"- Total Frames: {total_frames:,}\n"
-        result_text += f"- FPS: {fps}\n"
-        result_text += f"- Duration: {duration:.1f}s\n"
-        result_text += f"- Frames Analyzed: {analyzed_count}\n"
-        result_text += f"- Faces Detected: {len(frame_predictions)}\n\n"
-        result_text += f"**Results:**\n"
-        result_text += f"- Real Frames: {real_count}\n"
-        result_text += f"- Fake Frames: {fake_count}\n"
-        
-        # Confidence dict
+        # Create results
         confidence_dict = {
-            "Real": real_percentage / 100,
-            "Fake": fake_percentage / 100
+            "Real": real_percentage,
+            "Fake": fake_percentage
         }
         
-        # Frame analysis
-        frame_analysis = "### Frame-by-Frame Analysis\n\n"
+        summary = f"""
+        **Video Information:**
+        - Total Frames: {total_frames:,}
+        - FPS: {fps}
+        - Duration: {duration:.1f}s
+        - Frames Analyzed: {analyzed_count}
+        - Faces Detected: {len(frame_predictions)}
         
-        # Find suspicious frames (fake predictions)
+        **Results:**
+        - Real Frames: {real_count}
+        - Fake Frames: {fake_count}
+        """
+        
+        # Suspicious frames
         suspicious_frames = [f for f in frame_predictions if f['prediction'] == 'fake']
-        
         if suspicious_frames:
-            frame_analysis += f"**Suspicious Frames ({len(suspicious_frames)} detected):**\n\n"
-            for idx, frame in enumerate(suspicious_frames[:10], 1):  # Show top 10
-                frame_analysis += f"{idx}. Frame {frame['frame']} at {frame['timestamp']:.2f}s - "
-                frame_analysis += f"Confidence: {frame['confidence']*100:.2f}%\n"
-        else:
-            frame_analysis += "No suspicious frames detected.\n"
+            summary += f"\n\n**Suspicious Frames ({len(suspicious_frames)} detected):**\n"
+            for idx, frame in enumerate(suspicious_frames[:10], 1):
+                summary += f"{idx}. Frame {frame['frame']} at {frame['timestamp']:.2f}s - Confidence: {frame['confidence']*100:.2f}%\n"
         
-        return result_text, confidence_dict, frame_analysis
+        return overall_prediction, confidence_dict, summary
     
     except Exception as e:
-        error_msg = f"Error during video prediction: {str(e)}"
-        print(error_msg)
-        return f"❌ {error_msg}", {}, ""
+        st.error(f"Error during video prediction: {str(e)}")
+        return None, None, None
 
-# Create Gradio Interface
-def create_interface():
-    """Create the Gradio interface."""
+# Main App
+def main():
+    st.title("🔍 DeepFake Detection System")
+    st.markdown("### AI-Powered Image & Video Analysis")
+    st.markdown("Upload an image or video to detect if it's authentic or manipulated using our trained deep learning model.")
     
-    # Custom CSS
-    custom_css = """
-    .gradio-container {
-        font-family: 'Arial', sans-serif;
-    }
-    .gr-button-primary {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-        border: none !important;
-    }
-    .gr-box {
-        border-radius: 10px !important;
-    }
-    """
+    # Load model
+    model = load_model()
     
-    with gr.Blocks(css=custom_css, title="DeepFake Detection System") as demo:
-        gr.Markdown("""
-        # 🔍 DeepFake Detection System
-        ### AI-Powered Image & Video Analysis
+    if model is None:
+        st.error("Failed to load model. Please check the configuration.")
+        return
+    
+    # Tabs
+    tab1, tab2, tab3 = st.tabs(["📸 Image Detection", "🎥 Video Detection", "ℹ️ About"])
+    
+    with tab1:
+        st.markdown("### Upload an image to analyze")
+        st.markdown("*Supported formats: JPG, JPEG, PNG*")
         
-        Upload an image or video to detect if it's authentic or manipulated using our trained deep learning model.
-        """)
+        uploaded_image = st.file_uploader("Choose an image", type=['jpg', 'jpeg', 'png'], key="image")
         
-        with gr.Tabs():
-            # Image Detection Tab
-            with gr.TabItem("📸 Image Detection"):
-                gr.Markdown("""
-                ### Upload an image to analyze
-                Supported formats: JPG, JPEG, PNG
-                """)
-                
-                with gr.Row():
-                    with gr.Column():
-                        image_input = gr.Image(type="pil", label="Upload Image")
-                        image_button = gr.Button("🚀 Analyze Image", variant="primary")
-                    
-                    with gr.Column():
-                        image_output = gr.Markdown(label="Results")
-                        image_confidence = gr.Label(label="Confidence Scores", num_top_classes=2)
-                
-                with gr.Row():
-                    image_heatmap = gr.Image(label="Attention Heatmap")
-                
-                image_button.click(
-                    fn=predict_image,
-                    inputs=[image_input],
-                    outputs=[image_output, image_confidence, image_heatmap]
-                )
+        if uploaded_image is not None:
+            # Display uploaded image
+            image = Image.open(uploaded_image)
             
-            # Video Detection Tab
-            with gr.TabItem("🎥 Video Detection"):
-                gr.Markdown("""
-                ### Upload a video to analyze
-                Supported formats: MP4, AVI, MOV
-                
-                **Note:** Video analysis may take a few minutes depending on length.
-                """)
-                
-                with gr.Row():
-                    with gr.Column():
-                        video_input = gr.Video(label="Upload Video")
-                        
-                        with gr.Row():
-                            sampling_rate = gr.Slider(
-                                minimum=10, maximum=60, value=30, step=5,
-                                label="Frame Sampling Rate",
-                                info="Analyze every Nth frame"
-                            )
-                            max_frames = gr.Slider(
-                                minimum=10, maximum=100, value=50, step=10,
-                                label="Max Frames",
-                                info="Maximum frames to analyze"
-                            )
-                        
-                        video_button = gr.Button("🚀 Analyze Video", variant="primary")
-                    
-                    with gr.Column():
-                        video_output = gr.Markdown(label="Results")
-                        video_confidence = gr.Label(label="Confidence Scores", num_top_classes=2)
-                
-                with gr.Row():
-                    frame_analysis = gr.Markdown(label="Frame Analysis")
-                
-                video_button.click(
-                    fn=predict_video,
-                    inputs=[video_input, sampling_rate, max_frames],
-                    outputs=[video_output, video_confidence, frame_analysis]
-                )
+            col1, col2 = st.columns(2)
             
-            # About Tab
-            with gr.TabItem("ℹ️ About"):
-                gr.Markdown("""
-                ## About This Project
-                
-                **DeepFake Detection System** is an AI-powered application that detects manipulated images and videos using deep learning.
-                
-                ### 🛠️ Technology Stack
-                - **Model:** EfficientNet-B0 (Transfer Learning)
-                - **Framework:** PyTorch
-                - **Computer Vision:** OpenCV
-                - **Interface:** Gradio
-                - **Deployment:** Hugging Face Spaces
-                
-                ### 📊 Model Information
-                - **Architecture:** EfficientNet-B0 with custom classifier
-                - **Training Data:** Balanced dataset of real and fake images
-                - **Input Size:** 224x224 pixels
-                - **Classes:** Real / Fake (Binary Classification)
-                
-                ### 🎯 Features
-                - ✅ Image DeepFake Detection
-                - ✅ Video Frame-by-Frame Analysis
-                - ✅ Face Detection
-                - ✅ Confidence Scoring
-                - ✅ Attention Visualization
-                
-                ### 👥 Developed By
-                - **K.Snehalatha** - 23751A3347
-                - **A.Siva Kumar** - 23751A3303
-                - **B.Surendra** - 23751A3310
-                - **Ms.Manjunath** - 23751A3359
-                
-                ### ⚠️ Disclaimer
-                This system is for educational and demonstration purposes. Always verify important information through multiple sources.
-                
-                ### 📝 Version
-                **v1.0.0** - Gradio Implementation for Hugging Face Spaces
-                """)
+            with col1:
+                st.image(image, caption="Uploaded Image", use_container_width=True)
+            
+            if st.button("🚀 Analyze Image", key="analyze_image"):
+                with st.spinner("Analyzing..."):
+                    prediction, confidence, conf_dict = predict_image(image, model)
+                    
+                    if prediction:
+                        with col2:
+                            st.markdown(f"### Prediction: **{prediction}**")
+                            st.markdown(f"### Confidence: **{confidence:.2f}%**")
+                            st.markdown("**Probabilities:**")
+                            st.markdown(f"- Real: {conf_dict['Real']:.2f}%")
+                            st.markdown(f"- Fake: {conf_dict['Fake']:.2f}%")
+                        
+                        # Generate heatmap
+                        st.markdown("### Attention Heatmap")
+                        heatmap = generate_simple_heatmap(np.array(image))
+                        st.image(heatmap, caption="Attention Visualization", use_container_width=True)
+    
+    with tab2:
+        st.markdown("### Upload a video to analyze")
+        st.markdown("*Supported formats: MP4, AVI, MOV*")
+        st.markdown("**Note:** Video analysis may take a few minutes depending on length.")
         
-        gr.Markdown("""
-        ---
-        **Note:** This application runs on free CPU hardware. Video processing may take a few minutes.
+        uploaded_video = st.file_uploader("Choose a video", type=['mp4', 'avi', 'mov'], key="video")
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            sampling_rate = st.slider("Frame Sampling Rate", 10, 60, 30, 5, 
+                                      help="Analyze every Nth frame")
+            max_frames = st.slider("Max Frames", 10, 100, 50, 10, 
+                                   help="Maximum frames to analyze")
+        
+        if uploaded_video is not None:
+            st.video(uploaded_video)
+            
+            if st.button("🚀 Analyze Video", key="analyze_video"):
+                with st.spinner("Analyzing video..."):
+                    prediction, conf_dict, summary = predict_video(uploaded_video, model, sampling_rate, max_frames)
+                    
+                    if prediction:
+                        st.success(f"### Overall Prediction: **{prediction}**")
+                        st.markdown(f"### Confidence: **{max(conf_dict['Real'], conf_dict['Fake']):.2f}%**")
+                        
+                        # Show confidence chart
+                        st.bar_chart(conf_dict)
+                        
+                        # Show summary
+                        st.markdown(summary)
+    
+    with tab3:
+        st.markdown("""
+        ## About This Project
+        
+        **DeepFake Detection System** is an AI-powered application that detects manipulated images and videos using deep learning.
+        
+        ### 🛠️ Technology Stack
+        - **Model:** EfficientNet-B0 (Transfer Learning)
+        - **Framework:** PyTorch
+        - **Computer Vision:** OpenCV
+        - **Interface:** Streamlit
+        - **Deployment:** Streamlit Cloud
+        
+        ### 📊 Model Information
+        - **Architecture:** EfficientNet-B0 with custom classifier
+        - **Training Data:** Balanced dataset of real and fake images
+        - **Input Size:** 224x224 pixels
+        - **Classes:** Real / Fake (Binary Classification)
+        
+        ### 🎯 Features
+        - ✅ Image DeepFake Detection
+        - ✅ Video Frame-by-Frame Analysis
+        - ✅ Face Detection
+        - ✅ Confidence Scoring
+        - ✅ Attention Visualization
+        
+        ### 👥 Developed By
+        - **K.Snehalatha** - 23751A3347
+        - **A.Siva Kumar** - 23751A3303
+        - **B.Surendra** - 23751A3310
+        - **Ms.Manjunath** - 23751A3359
+        
+        ### ⚠️ Disclaimer
+        This system is for educational and demonstration purposes. Always verify important information through multiple sources.
+        
+        ### 📝 Version
+        **v1.0.0** - Streamlit Implementation
         """)
     
-    return demo
+    st.markdown("---")
+    st.markdown("**Note:** This application runs on free CPU hardware. Video processing may take a few minutes.")
 
-# Main execution
 if __name__ == "__main__":
-    # Preload model
-    try:
-        load_model()
-        print("✅ Model preloaded successfully!")
-    except Exception as e:
-        print(f"⚠️ Warning: Could not preload model: {e}")
-        print("Model will be loaded on first prediction.")
-    
-    # Create and launch interface
-    demo = create_interface()
-    demo.launch()
+    main()
