@@ -12,10 +12,10 @@ import tempfile
 # Add parent directory to path for imports
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.model import load_model, predict_image
 from components.styles import apply_custom_css, create_result_badge, create_divider, create_metric_card
 from utils.session_state import initialize_session_state, add_detection_to_history
 from utils.report_generator import generate_video_report
+from utils.model_utils import load_model, predict_image
 
 # Page config
 st.set_page_config(
@@ -404,6 +404,10 @@ st.markdown("""
 st.markdown("<br><br>", unsafe_allow_html=True)
 st.markdown("""
     <div style='text-align: center; color: #95a5a6; padding: 2rem 0; border-top: 1px solid #e1e8ed;'>
-        <p>DeepFake Detection System | Powered by EfficientNet-B0</p>
+        <p><strong>DeepFake Detection System</strong> | Powered by EfficientNet-B0</p>
+        <p style='font-size: 0.9rem; margin-top: 0.5rem;'>
+            Developed by: K. Snehalatha (23751A3347), A. Siva Kumar (23751A3303), 
+            B. Surendra (23751A3310), Ms. Manjunath (23751A3359)
+        </p>
     </div>
 """, unsafe_allow_html=True)

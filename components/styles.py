@@ -1,6 +1,6 @@
 """
 Professional CSS Styling for DeepFake Detection System
-Dark Navy Theme with Cyan/Violet Accents
+Bright Modern Theme with Purple/Blue Accents
 """
 
 import streamlit as st
@@ -19,22 +19,31 @@ def apply_custom_css():
             font-family: 'Inter', sans-serif;
         }
         
-        /* Main Background - Dark Navy */
+        /* Main Background - Bright Clean White */
         .main {
-            background-color: #0f1419;
-            color: #e1e8ed;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+            color: #1a202c;
+        }
+        
+        /* Improve text visibility */
+        h1, h2, h3, h4, h5, h6, p, span, div {
+            color: #1a202c !important;
+        }
+        
+        /* Streamlit default text */
+        .stMarkdown, .stText {
+            color: #1a202c;
         }
         
         .block-container {
             padding-top: 2rem;
             padding-bottom: 2rem;
-            background-color: #0f1419;
         }
         
         /* Sidebar Styling */
         [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #1a1f2e 0%, #0f1419 100%);
-            border-right: 1px solid #2a3f5f;
+            background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+            border-right: 2px solid #e1e8ed;
         }
         
         [data-testid="stSidebar"] .block-container {
@@ -44,48 +53,56 @@ def apply_custom_css():
         /* Header Styling */
         .app-header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 60%, #f093fb 100%);
-            padding: 2.5rem 2rem;
-            border-radius: 16px;
+            padding: 3rem 2rem;
+            border-radius: 20px;
             text-align: center;
             color: white;
             margin-bottom: 2rem;
-            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 50px rgba(102, 126, 234, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.3);
         }
         
         .app-header h1 {
-            font-size: 2.8rem;
+            font-size: 3.2rem;
             font-weight: 900;
             margin: 0;
-            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
-            letter-spacing: -0.5px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+            letter-spacing: -1px;
         }
         
         .app-header p {
-            font-size: 1.1rem;
+            font-size: 1.3rem;
             margin-top: 0.8rem;
             opacity: 0.95;
             font-weight: 400;
         }
         
+        .app-subheader {
+            font-size: 0.95rem;
+            margin-top: 0.8rem;
+            opacity: 0.9;
+            font-weight: 500;
+            font-style: italic;
+        }
+        
         /* Metric Cards */
         .metric-card {
-            background: linear-gradient(135deg, #1e2838 0%, #1a1f2e 100%);
-            border-radius: 12px;
-            padding: 1.5rem;
-            border: 1px solid #2a3f5f;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 2px solid #e1e8ed;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
         }
         
         .metric-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
             border-color: #667eea;
         }
         
         .metric-value {
-            font-size: 2.5rem;
+            font-size: 3rem;
             font-weight: 900;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             -webkit-background-clip: text;
@@ -95,25 +112,25 @@ def apply_custom_css():
         }
         
         .metric-label {
-            font-size: 0.9rem;
-            color: #8899a6;
-            margin-top: 0.5rem;
-            font-weight: 500;
+            font-size: 1rem;
+            color: #6c757d;
+            margin-top: 0.8rem;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 1.2px;
         }
         
         /* Result Badges */
         .result-badge {
-            font-size: 2.5rem;
+            font-size: 3rem;
             font-weight: 900;
-            padding: 2rem;
-            border-radius: 16px;
+            padding: 2.5rem;
+            border-radius: 20px;
             text-align: center;
             margin: 2rem 0;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
             animation: fadeIn 0.6s ease-in;
-            border: 2px solid rgba(255, 255, 255, 0.1);
+            border: 3px solid rgba(255, 255, 255, 0.5);
         }
         
         @keyframes fadeIn {
@@ -124,44 +141,64 @@ def apply_custom_css():
         .badge-real {
             background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
             color: white;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.2);
         }
         
         .badge-fake {
             background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
             color: white;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.2);
         }
         
         /* Info Boxes */
         .info-box {
-            background: #1e2838;
-            border-left: 4px solid #667eea;
-            padding: 1.5rem;
-            border-radius: 8px;
+            background: white;
+            border-left: 5px solid #667eea;
+            padding: 1.8rem;
+            border-radius: 12px;
             margin: 1.5rem 0;
-            border: 1px solid #2a3f5f;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            border: 2px solid #e1e8ed;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        
+        .info-box h3, .info-box h4 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        
+        .info-box p {
+            color: #2c3e50;
+            line-height: 1.6;
         }
         
         .success-box {
-            background: #1e2838;
-            border-left: 4px solid #38ef7d;
-            padding: 1.5rem;
-            border-radius: 8px;
+            background: white;
+            border-left: 5px solid #38ef7d;
+            padding: 1.8rem;
+            border-radius: 12px;
             margin: 1.5rem 0;
-            border: 1px solid #2a3f5f;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            border: 2px solid #e1e8ed;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        
+        .success-box h4 {
+            color: #38ef7d;
+            margin-top: 0;
         }
         
         .warning-box {
-            background: #1e2838;
-            border-left: 4px solid #f45c43;
-            padding: 1.5rem;
-            border-radius: 8px;
+            background: white;
+            border-left: 5px solid #f45c43;
+            padding: 1.8rem;
+            border-radius: 12px;
             margin: 1.5rem 0;
-            border: 1px solid #2a3f5f;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            border: 2px solid #e1e8ed;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        
+        .warning-box h4 {
+            color: #f45c43;
+            margin-top: 0;
         }
         
         /* Buttons */
@@ -169,74 +206,139 @@ def apply_custom_css():
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
-            padding: 0.75rem 2rem;
-            font-size: 1rem;
-            font-weight: 600;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
             transition: all 0.3s ease;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
             width: 100%;
         }
         
         .stButton > button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 35px rgba(102, 126, 234, 0.6);
         }
         
         .stButton > button:active {
-            transform: translateY(0px);
+            transform: translateY(-1px);
         }
         
         /* File Uploader */
         [data-testid="stFileUploader"] {
-            border: 2px dashed #667eea;
-            border-radius: 12px;
-            padding: 2rem;
-            background: #1e2838;
+            border: 3px dashed #667eea;
+            border-radius: 16px;
+            padding: 2.5rem;
+            background: white;
             transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
         }
         
         [data-testid="stFileUploader"]:hover {
             border-color: #764ba2;
-            background: #252d3d;
+            background: #fafbfc;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
         }
         
         [data-testid="stFileUploader"] > label {
-            font-size: 1.1rem !important;
-            font-weight: 600 !important;
+            font-size: 1.2rem !important;
+            font-weight: 700 !important;
             color: #667eea !important;
+        }
+        
+        /* Improve input field visibility */
+        .stTextInput > div > div > input,
+        .stNumberInput > div > div > input,
+        .stTextArea textarea {
+            background-color: white !important;
+            color: #1a202c !important;
+            border: 2px solid #cbd5e0 !important;
+            font-size: 1rem !important;
+            font-weight: 500 !important;
+        }
+        
+        .stTextInput > div > div > input:focus,
+        .stNumberInput > div > div > input:focus,
+        .stTextArea textarea:focus {
+            border-color: #667eea !important;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2) !important;
+        }
+        
+        /* Improve selectbox visibility */
+        .stSelectbox > div > div > div {
+            background-color: white !important;
+            color: #1a202c !important;
+            font-weight: 600 !important;
+            border: 2px solid #cbd5e0 !important;
+        }
+        
+        /* Slider labels */
+        .stSlider > label {
+            color: #1a202c !important;
+            font-weight: 600 !important;
+        }
+        
+        /* Radio and checkbox labels */
+        .stRadio > label,
+        .stCheckbox > label {
+            color: #1a202c !important;
+            font-weight: 600 !important;
+        }
+        
+        /* File uploader text */
+        [data-testid="stFileUploader"] span {
+            color: #1a202c !important;
+            font-weight: 500 !important;
+        }
+        
+        /* Download button */
+        .stDownloadButton > button {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
+            color: white !important;
+            font-weight: 700 !important;
+            border: none !important;
+            border-radius: 12px !important;
+            padding: 0.8rem 2rem !important;
+            box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4) !important;
+        }
+        
+        .stDownloadButton > button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(17, 153, 142, 0.5) !important;
         }
         
         /* Tabs */
         .stTabs [data-baseweb="tab-list"] {
-            gap: 8px;
-            background-color: #1a1f2e;
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid #2a3f5f;
+            gap: 10px;
+            background-color: white;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #e1e8ed;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
         }
         
         .stTabs [data-baseweb="tab"] {
-            height: 50px;
-            padding: 10px 24px;
+            height: 55px;
+            padding: 12px 28px;
             background-color: transparent;
-            border-radius: 8px;
-            color: #8899a6;
-            font-weight: 600;
-            font-size: 0.95rem;
+            border-radius: 10px;
+            color: #6c757d;
+            font-weight: 700;
+            font-size: 1rem;
             transition: all 0.3s ease;
         }
         
         .stTabs [data-baseweb="tab"]:hover {
-            background-color: #252d3d;
-            color: #e1e8ed;
+            background-color: #f8f9fa;
+            color: #667eea;
         }
         
         .stTabs [aria-selected="true"] {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
         }
         
         /* Progress Bar */
@@ -247,8 +349,8 @@ def apply_custom_css():
         
         /* Metrics */
         [data-testid="stMetricValue"] {
-            font-size: 2rem;
-            font-weight: 700;
+            font-size: 2.5rem;
+            font-weight: 800;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -256,44 +358,46 @@ def apply_custom_css():
         }
         
         [data-testid="stMetricLabel"] {
-            color: #8899a6;
-            font-weight: 500;
+            color: #6c757d;
+            font-weight: 600;
+            font-size: 1rem;
         }
         
         /* DataFrames/Tables */
         .dataframe {
-            background-color: #1e2838 !important;
-            color: #e1e8ed !important;
-            border: 1px solid #2a3f5f !important;
+            background-color: white !important;
+            border: 2px solid #e1e8ed !important;
+            border-radius: 12px !important;
         }
         
         .dataframe thead tr th {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
             color: white !important;
-            font-weight: 600 !important;
+            font-weight: 700 !important;
+            padding: 12px !important;
         }
         
         .dataframe tbody tr {
-            background-color: #1a1f2e !important;
-            border-bottom: 1px solid #2a3f5f !important;
+            background-color: white !important;
+            border-bottom: 1px solid #e1e8ed !important;
         }
         
         .dataframe tbody tr:hover {
-            background-color: #252d3d !important;
+            background-color: #f8f9fa !important;
         }
         
         /* Images */
         [data-testid="stImage"] {
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-            border: 1px solid #2a3f5f;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border: 2px solid #e1e8ed;
         }
         
         /* Video Player */
         video {
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-            border: 1px solid #2a3f5f;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border: 2px solid #e1e8ed;
         }
         
         /* Sliders */
@@ -303,22 +407,23 @@ def apply_custom_css():
         
         /* Text Inputs */
         .stTextInput > div > div > input {
-            background-color: #1e2838;
-            color: #e1e8ed;
-            border: 1px solid #2a3f5f;
-            border-radius: 8px;
+            background-color: white;
+            color: #2c3e50;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            padding: 12px;
         }
         
         .stTextInput > div > div > input:focus {
             border-color: #667eea;
-            box-shadow: 0 0 0 1px #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
         }
         
         /* Select Boxes */
         .stSelectbox > div > div {
-            background-color: #1e2838;
-            border: 1px solid #2a3f5f;
-            border-radius: 8px;
+            background-color: white;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
         }
         
         /* Hide Streamlit Elements */
@@ -328,16 +433,16 @@ def apply_custom_css():
         
         /* Section Divider */
         .divider {
-            height: 2px;
+            height: 3px;
             background: linear-gradient(90deg, transparent 0%, #667eea 50%, transparent 100%);
             border-radius: 10px;
-            margin: 2rem 0;
+            margin: 2.5rem 0;
         }
         
         /* Headings */
         h1, h2, h3 {
-            color: #e1e8ed;
-            font-weight: 700;
+            color: #2c3e50;
+            font-weight: 800;
         }
         
         h1 {
@@ -349,13 +454,15 @@ def apply_custom_css():
         
         /* Paragraph text */
         p {
-            color: #8899a6;
+            color: #6c757d;
+            line-height: 1.7;
         }
         
         /* Links */
         a {
             color: #667eea;
             text-decoration: none;
+            font-weight: 600;
         }
         
         a:hover {
@@ -364,10 +471,32 @@ def apply_custom_css():
         }
         
         /* Success/Error/Warning/Info messages */
-        .stAlert {
-            background-color: #1e2838;
-            border: 1px solid #2a3f5f;
-            border-radius: 8px;
+        .stSuccess {
+            background-color: #d4edda;
+            border: 2px solid #c3e6cb;
+            border-radius: 10px;
+            color: #155724;
+        }
+        
+        .stError {
+            background-color: #f8d7da;
+            border: 2px solid #f5c6cb;
+            border-radius: 10px;
+            color: #721c24;
+        }
+        
+        .stWarning {
+            background-color: #fff3cd;
+            border: 2px solid #ffeaa7;
+            border-radius: 10px;
+            color: #856404;
+        }
+        
+        .stInfo {
+            background-color: #d1ecf1;
+            border: 2px solid #bee5eb;
+            border-radius: 10px;
+            color: #0c5460;
         }
         
         /* Spinner */
@@ -375,43 +504,119 @@ def apply_custom_css():
             border-top-color: #667eea !important;
         }
         
+        /* Developer Credits */
+        .developer-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px solid #e1e8ed;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .developer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+        }
+        
+        .developer-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0.5rem 0;
+        }
+        
+        .developer-id {
+            font-size: 0.95rem;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
         /* Mobile Responsive */
         @media only screen and (max-width: 768px) {
-            .app-header h1 {font-size: 2rem !important;}
-            .app-header p {font-size: 0.9rem !important;}
-            .result-badge {font-size: 2rem !important; padding: 1.5rem !important;}
-            .metric-value {font-size: 2rem !important;}
-            .metric-label {font-size: 0.8rem !important;}
+            .app-header h1 {font-size: 2.2rem !important;}
+            .app-header p {font-size: 1rem !important;}
+            .result-badge {font-size: 2.2rem !important; padding: 2rem !important;}
+            .metric-value {font-size: 2.2rem !important;}
+            .metric-label {font-size: 0.85rem !important;}
+            .stButton > button {padding: 0.9rem 1.8rem !important; font-size: 1rem !important;}
         }
     </style>
     """, unsafe_allow_html=True)
 
 
-def create_metric_card(value, label, icon="📊"):
-    """Create a styled metric card"""
-    return f"""
-    <div class="metric-card">
-        <div style="text-align: center;">
-            <div style="font-size: 2rem; margin-bottom: 0.5rem;">{icon}</div>
-            <div class="metric-value">{value}</div>
-            <div class="metric-label">{label}</div>
+def create_metric_card(label, value, card_type="primary"):
+    """Create a styled metric card with colored theme"""
+    
+    if card_type == "danger":
+        gradient = "linear-gradient(135deg, #eb3349 0%, #f45c43 100%)"
+        icon = "🚨"
+    elif card_type == "success":
+        gradient = "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+        icon = "✅"
+    elif card_type == "warning":
+        gradient = "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)"
+        icon = "⚠️"
+    else:  # primary
+        gradient = "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+        icon = "📊"
+    
+    st.markdown(f"""
+    <div style='background: white; border-radius: 12px; padding: 1.5rem;
+                border: 2px solid #e1e8ed; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+                text-align: center;'>
+        <div style='font-size: 1.8rem; margin-bottom: 0.5rem;'>{icon}</div>
+        <div style='font-size: 2.5rem; font-weight: 800; 
+                    background: {gradient};
+                    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+                    background-clip: text;'>{value}</div>
+        <div style='color: #6c757d; font-weight: 600; font-size: 0.9rem; 
+                    text-transform: uppercase; letter-spacing: 1px; margin-top: 0.5rem;'>{label}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+def create_result_badge(prediction, confidence):
+    """Create a styled result badge with confidence"""
+    if prediction == "REAL":
+        gradient = "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+        icon = "✅"
+    else:
+        gradient = "linear-gradient(135deg, #eb3349 0%, #f45c43 100%)"
+        icon = "🚨"
+    
+    st.markdown(f"""
+    <div style='background: {gradient}; color: white; font-size: 2.5rem; 
+                font-weight: 900; padding: 2rem; border-radius: 16px; text-align: center;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.15); border: 3px solid rgba(255,255,255,0.3);
+                animation: fadeIn 0.6s ease-in; margin: 1.5rem 0;'>
+        <div>{icon} {prediction}</div>
+        <div style='font-size: 1.2rem; font-weight: 600; margin-top: 0.8rem; opacity: 0.95;'>
+            Confidence: {confidence:.2f}%
         </div>
     </div>
-    """
-
-
-def create_result_badge(prediction):
-    """Create a styled result badge"""
-    badge_class = "badge-real" if prediction == "REAL" else "badge-fake"
-    icon = "✅" if prediction == "REAL" else "⚠️"
-    
-    return f"""
-    <div class="result-badge {badge_class}">
-        {icon} {prediction}
-    </div>
-    """
+    """, unsafe_allow_html=True)
 
 
 def create_divider():
     """Create a styled section divider"""
-    return '<div class="divider"></div>'
+    st.markdown("""
+    <div style='height: 3px; background: linear-gradient(90deg, transparent 0%, #667eea 50%, transparent 100%);
+                border-radius: 10px; margin: 2.5rem 0;'></div>
+    """, unsafe_allow_html=True)
+
+
+def create_developer_card(name, student_id, role="Developer"):
+    """Create a developer credit card"""
+    st.markdown(f"""
+    <div style='background: white; border-radius: 12px; padding: 1.5rem;
+                border: 2px solid #e1e8ed; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+                text-align: center; transition: all 0.3s ease;'>
+        <div style='font-size: 2.5rem; margin-bottom: 0.5rem;'>👤</div>
+        <div style='font-size: 1.2rem; font-weight: 700; color: #1a202c; margin: 0.5rem 0;'>{name}</div>
+        <div style='font-size: 0.95rem; color: #667eea; font-weight: 600; margin: 0.3rem 0;'>{student_id}</div>
+        <div style='font-size: 0.85rem; color: #6c757d; font-weight: 500; margin-top: 0.3rem;'>{role}</div>
+    </div>
+    """, unsafe_allow_html=True)
