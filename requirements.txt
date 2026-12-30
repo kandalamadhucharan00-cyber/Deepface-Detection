@@ -11,5 +11,12 @@ opencv-python-headless==4.8.1.78
 # Image Processing
 Pillow==10.1.0
 
-# Numerical Computing
+# Numerical Computing & Data Analysis
 numpy==1.24.4
+pandas==2.0.3
+
+# PDF Report Generation
+reportlab==4.0.7
+
+# Visualization
+matplotlib==3.7.4
