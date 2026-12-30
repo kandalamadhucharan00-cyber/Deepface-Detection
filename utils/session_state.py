@@ -40,29 +40,52 @@ def initialize_session_state():
 
 
 def add_detection_to_history(
-    filename: str,
-    file_type: str,
-    prediction: str,
-    confidence: float,
-    processing_time: float,
-    additional_data: Dict[str, Any] = None
+    filename: str = None,
+    file_type: str = None,
+    detection_type: str = None,
+    prediction: str = None,
+    result: str = None,
+    confidence: float = 0.0,
+    processing_time: float = 0.0,
+    additional_data: Dict[str, Any] = None,
+    **kwargs
 ):
-    """Add a detection result to history"""
+    """
+    Add a detection result to history
+    Supports multiple parameter naming conventions for compatibility
+    """
+    
+    # Handle alternative parameter names
+    if detection_type and not file_type:
+        file_type = detection_type
+    if result and not prediction:
+        prediction = result
+    
+    # Validate required fields
+    if not filename:
+        filename = "Unknown"
+    if not file_type:
+        file_type = "Unknown"
+    if not prediction:
+        prediction = "Unknown"
     
     detection_id = len(st.session_state.detection_history) + 1
     
     record = {
         'id': detection_id,
         'filename': filename,
-        'type': file_type,
-        'prediction': prediction,
+        'detection_type': file_type,
+        'result': prediction,
         'confidence': confidence,
-        'timestamp': datetime.now(),
+        'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
         'processing_time': processing_time
     }
     
     if additional_data:
         record.update(additional_data)
+    
+    # Add any extra kwargs
+    record.update(kwargs)
     
     st.session_state.detection_history.append(record)
     
@@ -72,9 +95,9 @@ def add_detection_to_history(
     elif file_type.lower() == 'video':
         st.session_state.total_videos_analyzed += 1
     
-    if prediction == 'REAL':
+    if prediction.upper() == 'REAL':
         st.session_state.total_real_detections += 1
-    elif prediction == 'FAKE':
+    elif prediction.upper() == 'FAKE' or prediction.upper() == 'DEEPFAKE':
         st.session_state.total_fake_detections += 1
 
 
@@ -94,23 +117,39 @@ def clear_detection_history():
 
 def get_statistics() -> Dict[str, int]:
     """Get current statistics"""
+    total_detections = st.session_state.total_images_analyzed + st.session_state.total_videos_analyzed
+    
     return {
-        'total_images': st.session_state.total_images_analyzed,
-        'total_videos': st.session_state.total_videos_analyzed,
-        'total_real': st.session_state.total_real_detections,
-        'total_fake': st.session_state.total_fake_detections,
-        'total_detections': st.session_state.total_images_analyzed + st.session_state.total_videos_analyzed
+        'total_detections': total_detections,
+        'image_count': st.session_state.total_images_analyzed,
+        'video_count': st.session_state.total_videos_analyzed,
+        'deepfake_count': st.session_state.total_fake_detections,
+        'real_count': st.session_state.total_real_detections,
+        'avg_confidence': 0.0 if total_detections == 0 else sum(h['confidence'] for h in st.session_state.detection_history) / total_detections
     }
 
 
-def filter_history(file_type: str = None, prediction: str = None) -> List[Dict]:
-    """Filter detection history"""
-    history = st.session_state.detection_history
+def filter_history(detection_type: str = None, result: str = None, min_confidence: float = 0.0) -> List[Dict]:
+    """
+    Filter detection history
     
-    if file_type:
-        history = [h for h in history if h['type'].lower() == file_type.lower()]
+    Args:
+        detection_type: Filter by type (Image, Video) or None for all
+        result: Filter by result (REAL, DEEPFAKE) or None for all
+        min_confidence: Minimum confidence threshold
     
-    if prediction:
-        history = [h for h in history if h['prediction'] == prediction]
+    Returns:
+        Filtered history list
+    """
+    history = st.session_state.detection_history.copy()
+    
+    if detection_type:
+        history = [h for h in history if h.get('detection_type', '').lower() == detection_type.lower()]
+    
+    if result:
+        history = [h for h in history if h.get('result', '').upper() == result.upper()]
+    
+    if min_confidence > 0:
+        history = [h for h in history if h.get('confidence', 0) >= min_confidence]
     
     return history
